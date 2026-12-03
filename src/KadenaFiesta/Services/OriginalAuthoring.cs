@@ -105,7 +105,7 @@ public sealed partial class PresentationService
             var now = Stamp();
             using var conn = _db.Open();
             using var tx = conn.BeginTransaction();
-            KadenaDb.Exec(conn, tx, "UPDATE presentations SET saved_by = $u, saved_at = $now, updated_at = $now, title = $title WHERE presentation_id = $id",
+            KadenaDb.Exec(conn, tx, "UPDATE presentations SET saved_by = $u, saved_at = $now, updated_at = $now, title = $title, seed_version = NULL WHERE presentation_id = $id",
                 ("$u", actor.UserId), ("$now", now), ("$title", next.Head?.Data.Title ?? deck.Info.Title), ("$id", deck.Info.Id));
             SlideStore.Write(conn, tx, deck.Info.Id, next, now);
             tx.Commit();

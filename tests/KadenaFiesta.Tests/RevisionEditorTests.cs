@@ -6,7 +6,7 @@ namespace KadenaFiesta.Tests;
 
 public sealed class RevisionEditorTests : IDisposable
 {
-    private readonly TestDb _t = new();
+    private readonly TestDb _t = new(legacyDecks: true);
     private readonly PresentationService _svc;
     private readonly RevisionEditor _editor;
     private readonly Actor _user;

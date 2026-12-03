@@ -5,7 +5,7 @@ namespace KadenaFiesta.Tests;
 
 public sealed class RoleTests : IDisposable
 {
-    private readonly TestDb _t = new();
+    private readonly TestDb _t = new(legacyDecks: true);
     public void Dispose() => _t.Dispose();
 
     private static Slide S(string title) => new() { Title = title, BodyText = "body", Layout = SlideLayouts.Bullets };

@@ -1,6 +1,22 @@
 # Kadena Fiesta: testing results (2026-12-03)
 
-## Automated tests (`dotnet test`)
+## Festival research round (researched decks, photos and credits)
+
+**`dotnet test`: 63 passed, 0 failed.** `OriginalDecksTests` (7 tests) replaces the earlier deck tests:
+- `Research_covers_all_42_topics_with_overview_highlights_and_sources`: every topic has an overview, history, highlights, practical details and at least one source, and the database holds them after start-up.
+- `Every_bundled_photo_has_a_credit_and_every_credit_has_a_file`: the files in `wwwroot/img/festivals/` match the photo data exactly, and each photo has an author, license, license URL, Commons file page and caption.
+- `Fresh_database_has_a_researched_original_for_every_topic`: the deck order (title with first photo, Overview, History, Highlights, In pictures, Why, When and where, Did you know?, Sources), the sources slide text and no em dashes.
+- `Photo_credit_travels_with_the_revised_copy_and_survives_saving`.
+- `Upgrade_replaces_untouched_legacy_originals_and_keeps_edited_originals_and_revisions`: builds an old-shape database (old columns, old seeded decks), edits one Original and saves one revision, then upgrades twice. Untouched decks are replaced in place, the edited Original and the revision are byte-for-byte unchanged, and the second run changes nothing.
+- `Admin_edits_mark_the_original_as_edited_so_the_upgrade_leaves_it_alone` and `Upgrade_is_idempotent_on_a_fresh_database`.
+
+Tests that check editor behaviour on fixed slide content (`PersistenceTests`, `RevisionEditorTests`, `RoleTests`, `UndoRedoTests`) now install the earlier seeded decks first, so they keep asserting the same chains.
+
+**HTTP smoke test (port 5143):** `smoke_kadena_fr.py`, adapted from the earlier smoke script so it reads the new deck titles from the page instead of hard-coding them, with every functional check kept, plus checks for photos, linked credits, the sources slide, the credits page and credits travelling into revised copies. **69 checks passed (61 in the first phase, 8 after a restart on the same database).** Screenshots in `docs/screenshots/` were regenerated with headless Edge at 1360 px and 360 px, including the new credits page (17, 18) and an "In pictures" slide (19).
+
+**Upgrade of a real older database:** a copy of an earlier `kadena_fiesta.db` (4 seeded Originals) was started with the new build. All 4 were replaced in place with the researched decks (same `presentation_id`), the other 38 topics received their deck, and the research tables were filled.
+
+## Automated tests, earlier round (`dotnet test`)
 
 **61 passed, 0 failed.** Persistence, editor and role tests each use a fresh temporary SQLite file. A "restart" means building a new `PresentationService` over the same file.
 

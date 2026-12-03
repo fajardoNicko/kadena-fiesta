@@ -47,6 +47,7 @@ public sealed class KadenaDb
         using var conn = Open();
         using var tx = conn.BeginTransaction();
         Exec(conn, tx, Schema);
+        Migrate(conn, tx);
         var now = Now();
         if (Scalar<long>(conn, tx, "SELECT COUNT(*) FROM users WHERE role = 'ADMIN'") == 0)
             InsertUser(conn, tx, accounts.AdminUsername, accounts.AdminPassword, Roles.Admin, now);
@@ -64,6 +65,26 @@ public sealed class KadenaDb
             Seed.EnsureOriginals(conn, tx, adminId, now);
         }
         tx.Commit();
+    }
+
+    private static readonly (string Table, string Column, string Definition)[] AddedColumns =
+    {
+        ("topics", "overview", "TEXT NOT NULL DEFAULT ''"),
+        ("topics", "research_status", "TEXT NOT NULL DEFAULT ''"),
+        ("topics", "status_note", "TEXT NOT NULL DEFAULT ''"),
+        ("topics", "source_note", "TEXT NOT NULL DEFAULT ''"),
+        ("topics", "research_version", "INTEGER NOT NULL DEFAULT 0"),
+        ("presentations", "seed_version", "INTEGER NULL"),
+        ("slides", "image_credit", "TEXT NULL"),
+    };
+
+    private static void Migrate(SqliteConnection conn, SqliteTransaction tx)
+    {
+        foreach (var (table, column, definition) in AddedColumns)
+        {
+            if (Scalar<long>(conn, tx, "SELECT COUNT(*) FROM pragma_table_info($t) WHERE name = $c", ("$t", table), ("$c", column)) > 0) continue;
+            Exec(conn, tx, $"ALTER TABLE {table} ADD COLUMN {column} {definition}");
+        }
     }
 
     public static long InsertUser(SqliteConnection conn, SqliteTransaction? tx, string username, string password, string role, string now) =>
@@ -113,6 +134,11 @@ public sealed class KadenaDb
             month        TEXT    NOT NULL,
             date_text    TEXT    NOT NULL,
             sort_order   INTEGER NOT NULL,
+            overview          TEXT    NOT NULL DEFAULT '',
+            research_status   TEXT    NOT NULL DEFAULT '',
+            status_note       TEXT    NOT NULL DEFAULT '',
+            source_note       TEXT    NOT NULL DEFAULT '',
+            research_version  INTEGER NOT NULL DEFAULT 0,
             created_at   TEXT    NOT NULL,
             updated_at   TEXT    NOT NULL
         );
@@ -137,6 +163,7 @@ public sealed class KadenaDb
             saved_at                  TEXT    NOT NULL,
             based_on_presentation_id  INTEGER NULL REFERENCES presentations(presentation_id),
             source_note               TEXT    NOT NULL DEFAULT '',
+            seed_version              INTEGER NULL,
             created_at                TEXT    NOT NULL,
             updated_at                TEXT    NOT NULL
         );
@@ -153,11 +180,39 @@ public sealed class KadenaDb
             title            TEXT    NOT NULL,
             body_text        TEXT    NOT NULL DEFAULT '',
             image_path       TEXT    NULL,
+            image_credit     TEXT    NULL,
             layout           TEXT    NOT NULL DEFAULT 'bullets' CHECK (layout IN ('title', 'bullets', 'image')),
             created_at       TEXT    NOT NULL,
             updated_at       TEXT    NOT NULL,
             UNIQUE (presentation_id, position)
         );
         CREATE INDEX IF NOT EXISTS ix_slides_presentation ON slides(presentation_id, position);
+
+        CREATE TABLE IF NOT EXISTS topic_sources (
+            source_id    INTEGER PRIMARY KEY AUTOINCREMENT,
+            topic_id     INTEGER NOT NULL REFERENCES topics(topic_id) ON DELETE CASCADE,
+            position     INTEGER NOT NULL CHECK (position >= 1),
+            title        TEXT    NOT NULL,
+            publisher    TEXT    NOT NULL,
+            url          TEXT    NOT NULL,
+            created_at   TEXT    NOT NULL,
+            updated_at   TEXT    NOT NULL,
+            UNIQUE (topic_id, position)
+        );
+
+        CREATE TABLE IF NOT EXISTS topic_photos (
+            photo_id     INTEGER PRIMARY KEY AUTOINCREMENT,
+            topic_id     INTEGER NOT NULL REFERENCES topics(topic_id) ON DELETE CASCADE,
+            position     INTEGER NOT NULL CHECK (position >= 1),
+            file_path    TEXT    NOT NULL UNIQUE,
+            author       TEXT    NOT NULL,
+            license      TEXT    NOT NULL,
+            license_url  TEXT    NOT NULL,
+            file_page    TEXT    NOT NULL,
+            caption      TEXT    NOT NULL,
+            created_at   TEXT    NOT NULL,
+            updated_at   TEXT    NOT NULL,
+            UNIQUE (topic_id, position)
+        );
         """;
 }

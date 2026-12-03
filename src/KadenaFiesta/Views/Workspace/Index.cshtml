@@ -74,10 +74,18 @@
                 <li class="cover tone-@Tone(t.CategoryId)">
                     <a href="/topic/@t.Id">
                         <span class="cover-mast"><span class="cover-brand">Kadena Komiks</span><span class="cover-no num">Blg. @(i + 1)</span></span>
-                        <span class="cover-art" aria-hidden="true"><span class="parol parol-lg"></span></span>
+                        @if (Model.CoverPhotos.TryGetValue(t.Id, out var photo))
+                        {
+                            <span class="cover-art cover-photo"><img src="@photo.Path" alt="@photo.Caption" loading="lazy" /></span>
+                        }
+                        else
+                        {
+                            <span class="cover-art" aria-hidden="true"><span class="parol parol-lg"></span></span>
+                        }
                         <span class="cover-cat">@t.CategoryName</span>
                         <strong class="cover-title">@t.Name</strong>
                         <span class="cover-meta caption">@t.Location · @t.DateText</span>
+                        @if (photo != null) { <span class="cover-credit">@photo.Credit</span> }
                         <span class="cover-go">Open the deck <i data-lucide="arrow-right"></i></span>
                     </a>
                 </li>
@@ -140,5 +148,5 @@
             }
         </div>
     </div>
-    <p class="fineprint">Festival details follow Appendix A and still need verification with the NCCA or the Tourism Promotions Board.</p>
+    <p class="fineprint">Festival details follow Appendix A. Each deck ends with its sources and status; confirm details with NCCA or TPB before citing. Photos are credited on each slide and on the <a href="/credits">credits page</a>.</p>
 </section>

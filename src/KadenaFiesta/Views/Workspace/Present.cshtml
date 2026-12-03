@@ -34,7 +34,8 @@
                 @for (int i = 0; i < Model.Slides.Length; i++)
                 {
                     <section class="present-slide canvas" data-slide="@i" @(i == Model.Start ? "" : "hidden") aria-label="Slide @(i + 1) of @Model.Slides.Length">
-                        <partial name="_Slide" model="Model.Slides[i]" />
+                        <partial name="_Slide" model="Model.Slides[i]" view-data="@(new ViewDataDictionary(ViewData) { { "LinkCredits", true } })" />
+                        <partial name="_SlideCredit" model="Model.Slides[i]" />
                     </section>
                 }
             </div>

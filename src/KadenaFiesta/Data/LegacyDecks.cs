@@ -2,10 +2,37 @@ using KadenaFiesta.Domain;
 
 namespace KadenaFiesta.Data;
 
-public static class OriginalDecks
+public static class LegacyDecks
 {
     public static readonly (string Topic, (string Layout, string Title, string Body)[] Slides)[] All =
     {
+        ("Giant Lantern Festival", new[]
+        {
+            (SlideLayouts.Title, "Giant Lantern Festival", "Ligligan Parul · City of San Fernando, Pampanga"),
+            (SlideLayouts.Bullets, "Where and when", "- Held in the City of San Fernando, Pampanga\n- Takes place in December, before Christmas Eve\n- San Fernando is known as the \"Christmas Capital of the Philippines\""),
+            (SlideLayouts.Bullets, "The giant parols", "- Barangays build giant lanterns lit by thousands of bulbs\n- Light patterns are switched by hand with a rotor, so the parol seems to dance\n- The lanterns compete in a night-time showcase"),
+            (SlideLayouts.Bullets, "Why it matters", "- The parol recalls the Star of Bethlehem and is a Filipino symbol of Christmas\n- The festival honors the craft of Kapampangan lantern makers"),
+        }),
+        ("Simbang Gabi", new[]
+        {
+            (SlideLayouts.Title, "Simbang Gabi", "Nine dawn Masses before Christmas · Nationwide"),
+            (SlideLayouts.Bullets, "Nine days of Mass", "- A series of nine Masses from December 16 to 24\n- Traditionally celebrated at dawn; evening anticipated Masses are also common\n- Also known as Misa de Gallo"),
+            (SlideLayouts.Bullets, "After the Mass", "- Families share bibingka and puto bumbong sold outside churches\n- Completing all nine Masses is a cherished personal devotion"),
+            (SlideLayouts.Bullets, "Roots", "- The practice dates back to the Spanish colonial period\n- It leads up to Christmas Eve and the Noche Buena meal"),
+        }),
+        ("Sinulog", new[]
+        {
+            (SlideLayouts.Title, "Sinulog", "Cebu City · Third Sunday of January"),
+            (SlideLayouts.Bullets, "Honoring the Santo Niño", "- A religious and cultural festival in honor of the Santo Niño (Child Jesus)\n- The image is enshrined at the Basílica Minore del Santo Niño in Cebu City"),
+            (SlideLayouts.Bullets, "The Sinulog dance", "- Dancers move two steps forward and one step back\n- The name is often linked to \"sulog\", the current of water"),
+            (SlideLayouts.Bullets, "Highlights", "- Fluvial and foot processions\n- Grand street dancing parade with contingents in costume"),
+        }),
+        ("Pahiyas", new[]
+        {
+            (SlideLayouts.Title, "Pahiyas Festival", "Lucban, Quezon · May 15"),
+            (SlideLayouts.Bullets, "A harvest thanksgiving", "- Held in honor of San Isidro Labrador, patron saint of farmers\n- Gives thanks for a bountiful harvest"),
+            (SlideLayouts.Bullets, "Houses in full color", "- Homes are decorated with fruits, vegetables and farm produce\n- Kiping, leaf-shaped rice wafers, hang in bright colors"),
+        }),
         ("Ati-Atihan", new[]
         {
             (SlideLayouts.Title, "Ati-Atihan", "Kalibo, Aklan · January"),

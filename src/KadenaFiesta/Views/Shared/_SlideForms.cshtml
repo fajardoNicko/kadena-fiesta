@@ -38,8 +38,14 @@
                         <label for="edit-image">Picture <span class="optional">optional</span></label>
                         <input id="edit-image" name="Image" type="file" accept=".jpg,.jpeg,.png,.webp" />
                     </div>
+                    <div class="field">
+                        <label for="edit-credit">Picture credit <span class="optional">optional</span></label>
+                        <input id="edit-credit" name="ImageCredit" type="text" maxlength="@PresentationService.MaxCredit" placeholder="e.g. Photo: Juan dela Cruz" />
+                        <span class="hint">Used only with a new picture. The current credit stays with the current picture.</span>
+                    </div>
                     @if (!string.IsNullOrEmpty(cur.ImagePath))
                     {
+                        @if (!string.IsNullOrEmpty(cur.ImageCredit)) { <p class="hint current-credit">Current credit: @cur.ImageCredit</p> }
                         <label class="check"><input type="checkbox" name="RemoveImage" value="true" /> Remove the current picture</label>
                     }
                 </div>
@@ -80,6 +86,10 @@
                 <div class="field">
                     <label for="add-image">Picture <span class="optional">optional</span></label>
                     <input id="add-image" name="Image" type="file" accept=".jpg,.jpeg,.png,.webp" />
+                </div>
+                <div class="field">
+                    <label for="add-credit">Picture credit <span class="optional">optional</span></label>
+                    <input id="add-credit" name="ImageCredit" type="text" maxlength="@PresentationService.MaxCredit" placeholder="e.g. Photo: Juan dela Cruz" />
                 </div>
             </div>
         </div>
