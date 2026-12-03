@@ -1,0 +1,44 @@
+@model AccountFormModel
+@{
+    var register = Model.Mode == "register";
+    ViewData["Title"] = register ? "Create an account" : "Sign in";
+}
+<div class="panel login-card ornament">
+    <p class="eyebrow">Kadena Fiesta · @(register ? "New account" : "Welcome back")</p>
+    <h1>@(register ? "Create an account" : "Sign in")</h1>
+    <p class="muted">@(register ? "Accounts let you keep your own revised presentations. New accounts are regular users." : "Sign in to make revised copies, or as admin to author the Original presentations.")</p>
+    @if (Model.Error is string err)
+    {
+        <div class="alert alert-error" role="alert"><i data-lucide="circle-alert"></i><span>@err</span></div>
+    }
+    <form method="post" action="/account/@(register ? "register" : "login")" asp-antiforgery="true">
+        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+        <div class="field">
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" autocomplete="username" required maxlength="30" value="@Model.Username" />
+            @if (register) { <span class="hint">3–30 letters, numbers, dot, dash or underscore.</span> }
+        </div>
+        <div class="field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="@(register ? "new-password" : "current-password")" required maxlength="100" @(register ? "minlength=8" : "") />
+        </div>
+        @if (register)
+        {
+            <div class="field">
+                <label for="confirm">Confirm password</label>
+                <input id="confirm" name="confirm" type="password" autocomplete="new-password" required maxlength="100" minlength="8" />
+            </div>
+        }
+        <button class="btn btn-primary btn-block" type="submit" data-busy-text="@(register ? "Creating…" : "Signing in…")"><i data-lucide="@(register ? "user-plus" : "log-in")"></i> @(register ? "Create account" : "Sign in")</button>
+    </form>
+    <p class="muted mt-2 mb-0 text-center">
+        @if (register)
+        {
+            <span>Already have an account? <a href="/account/login?returnUrl=@Uri.EscapeDataString(Model.ReturnUrl ?? "")">Sign in</a></span>
+        }
+        else
+        {
+            <span>New here? <a href="/account/register?returnUrl=@Uri.EscapeDataString(Model.ReturnUrl ?? "")">Create an account</a></span>
+        }
+    </p>
+</div>

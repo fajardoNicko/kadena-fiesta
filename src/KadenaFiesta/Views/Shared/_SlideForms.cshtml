@@ -1,0 +1,71 @@
+@model DeckModel
+@{
+    var cur = Model.Current;
+    var pos = Model.Selected + 1;
+}
+<div class="editor-forms">
+    @if (cur != null)
+    {
+        <form class="card editor-card" method="post" action="@Model.ActionBase/edit" enctype="multipart/form-data" asp-antiforgery="true">
+            <div class="card-head"><h3><i data-lucide="pencil-line"></i> Edit slide <span class="num">@pos</span></h3></div>
+            <input type="hidden" name="s" value="@pos" />
+            <div class="field">
+                <label for="edit-title">Title</label>
+                <input id="edit-title" name="Title" type="text" required maxlength="@PresentationService.MaxTitle" value="@cur.Title" />
+            </div>
+            <div class="field">
+                <label for="edit-body">Text</label>
+                <textarea id="edit-body" name="BodyText" maxlength="@PresentationService.MaxBody" rows="5">@cur.BodyText</textarea>
+                <span class="hint">One point per line. On a title slide, the text becomes the subtitle.</span>
+            </div>
+            <div class="grid grid-2 form-pair">
+                <div class="field">
+                    <label for="edit-layout">Layout</label>
+                    <select id="edit-layout" name="Layout">
+                        @foreach (var l in SlideLayouts.All) { <option value="@l" selected="@(l == cur.Layout)">@SlideLayouts.Label(l)</option> }
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="edit-image">Picture <span class="muted">(optional)</span></label>
+                    <input id="edit-image" name="Image" type="file" accept=".jpg,.jpeg,.png,.webp" />
+                </div>
+            </div>
+            @if (!string.IsNullOrEmpty(cur.ImagePath))
+            {
+                <label class="check"><input type="checkbox" name="RemoveImage" value="true" /> Remove the current picture</label>
+            }
+            <button class="btn btn-pine" type="submit" data-busy-text="Updating…"><i data-lucide="check"></i> Update slide</button>
+        </form>
+    }
+    <form class="card editor-card" method="post" action="@Model.ActionBase/add" enctype="multipart/form-data" asp-antiforgery="true">
+        <div class="card-head"><h3><i data-lucide="plus"></i> Add a slide</h3></div>
+        <input type="hidden" name="s" value="@pos" />
+        <fieldset class="where">
+            <legend class="label">Where in the chain?</legend>
+            <label class="radio"><input type="radio" name="where" value="@InsertWhere.Start" /> At the start</label>
+            <label class="radio @(cur == null ? "hidden" : "")"><input type="radio" name="where" value="@InsertWhere.After" checked="@(cur != null)" /> After slide <span class="num">@pos</span></label>
+            <label class="radio"><input type="radio" name="where" value="@InsertWhere.End" checked="@(cur == null)" /> At the end</label>
+        </fieldset>
+        <div class="field">
+            <label for="add-title">Title</label>
+            <input id="add-title" name="Title" type="text" required maxlength="@PresentationService.MaxTitle" placeholder="e.g. Food at the fiesta" />
+        </div>
+        <div class="field">
+            <label for="add-body">Text</label>
+            <textarea id="add-body" name="BodyText" maxlength="@PresentationService.MaxBody" rows="4" placeholder="One point per line"></textarea>
+        </div>
+        <div class="grid grid-2 form-pair">
+            <div class="field">
+                <label for="add-layout">Layout</label>
+                <select id="add-layout" name="Layout">
+                    @foreach (var l in SlideLayouts.All) { <option value="@l" selected="@(l == SlideLayouts.Bullets)">@SlideLayouts.Label(l)</option> }
+                </select>
+            </div>
+            <div class="field">
+                <label for="add-image">Picture <span class="muted">(optional)</span></label>
+                <input id="add-image" name="Image" type="file" accept=".jpg,.jpeg,.png,.webp" />
+            </div>
+        </div>
+        <button class="btn btn-secondary" type="submit" data-busy-text="Adding…"><i data-lucide="plus"></i> Add slide</button>
+    </form>
+</div>

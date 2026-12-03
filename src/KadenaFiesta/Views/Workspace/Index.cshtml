@@ -1,0 +1,73 @@
+@model HomeModel
+@{
+    ViewData["Title"] = "Topics";
+}
+<section class="hero">
+    <svg class="parol-deco" viewBox="0 0 120 120" aria-hidden="true">
+        <path d="M4 34 Q32 62 60 34 Q88 62 116 34" fill="none" stroke="#C9A24B" stroke-width="1.5" opacity=".8" />
+        <g transform="translate(18 52) scale(.55)"><path d="M0 -18L4.11 -5.66L17.12 -5.56L6.66 2.16L10.58 14.56L0 7L-10.58 14.56L-6.66 2.16L-17.12 -5.56L-4.11 -5.66Z" fill="none" stroke="#C9A24B" stroke-width="3"/><circle r="4" fill="#C9A24B"/></g>
+        <g transform="translate(60 50) scale(.8)"><path d="M0 -18L4.11 -5.66L17.12 -5.56L6.66 2.16L10.58 14.56L0 7L-10.58 14.56L-6.66 2.16L-17.12 -5.56L-4.11 -5.66Z" fill="none" stroke="#C9A24B" stroke-width="2.4"/><circle r="4" fill="#9B1B30"/></g>
+        <g transform="translate(102 52) scale(.55)"><path d="M0 -18L4.11 -5.66L17.12 -5.56L6.66 2.16L10.58 14.56L0 7L-10.58 14.56L-6.66 2.16L-17.12 -5.56L-4.11 -5.66Z" fill="none" stroke="#C9A24B" stroke-width="3"/><circle r="4" fill="#C9A24B"/></g>
+    </svg>
+    <p class="eyebrow">Handaan Suite · Presentation builder</p>
+    <h1>Every slide, linked like a lantern chain.</h1>
+    <p>Pick a Philippine festival, read the admin’s Original deck, then build your own Revised copy — add, edit, delete and reorder slides without ever touching the Original.</p>
+    <div class="hero-stats">
+        <div><span class="num">@Model.Sidebar.Categories.Length</span> categories</div>
+        <div><span class="num">@Model.Sidebar.Topics.Length</span> festival topics</div>
+        <div><span class="num">@Model.OriginalCount</span> original decks</div>
+        <div><span class="num">@Model.RevisionCount</span> saved revisions</div>
+    </div>
+</section>
+
+@if (Model.Featured.Length > 0)
+{
+    <section class="mb-3">
+        <div class="row-between mb-2">
+            <h2 class="mb-0">Ready to present</h2>
+            <span class="muted">Topics that already have an Original deck</span>
+        </div>
+        <div class="featured">
+            @foreach (var t in Model.Featured)
+            {
+                <a class="featured-card" href="/topic/@t.Id">
+                    <span class="link-parol" aria-hidden="true"></span>
+                    <span class="featured-cat">@t.CategoryName</span>
+                    <strong>@t.Name</strong>
+                    <span class="muted">@t.Location · @t.DateText</span>
+                </a>
+            }
+        </div>
+    </section>
+}
+
+<h2>Browse by category</h2>
+<div class="cat-grid">
+    @foreach (var c in Model.Sidebar.Categories)
+    {
+        var topics = Model.Sidebar.Topics.Where(x => x.CategoryId == c.Id).ToArray();
+        <section class="cat-card">
+            <header>
+                <span class="cat-icon"><i data-lucide="@c.Icon"></i></span>
+                <div>
+                    <h3>@c.Name</h3>
+                    <span class="muted num">@topics.Length topics</span>
+                </div>
+            </header>
+            <ul class="cat-topics">
+                @foreach (var t in topics)
+                {
+                    var has = Model.Sidebar.WithOriginal.Contains(t.Id);
+                    <li>
+                        <a href="/topic/@t.Id">
+                            <span class="topic-dot @(has ? "on" : "")" aria-hidden="true"></span>
+                            <span class="topic-name">@t.Name</span>
+                            <span class="topic-when muted">@(t.Month == "Movable" ? "Movable" : t.Month[..3])</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+</div>
+<p class="legend mt-3"><span class="topic-dot on" aria-hidden="true"></span> has an Original deck · festival details follow Appendix A and still need verification with the NCCA or the Tourism Promotions Board.</p>
