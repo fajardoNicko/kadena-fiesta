@@ -17,6 +17,7 @@ db.EnsureCreated(new SeedAccounts
 builder.Services.AddSingleton(db);
 builder.Services.AddSingleton(sp => new PresentationService(db));
 builder.Services.AddSingleton<WorkspaceStore>();
+builder.Services.AddSingleton(FiestackImporter.FromConfig(builder.Environment.ContentRootPath, builder.Configuration["Fiestack:DatabasePath"]));
 builder.Services.AddSingleton<RevisionEditor>();
 builder.Services.AddSingleton<UserAccounts>();
 builder.Services.AddSingleton<KadenaFiesta.Infrastructure.ImageUploads>();
@@ -47,6 +48,8 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Logger.LogInformation("Kadena Fiesta database: {Path}", db.DatabasePath);
+var importer = app.Services.GetRequiredService<FiestackImporter>();
+app.Logger.LogInformation("Fiestack import source: {Path} (found: {Found})", importer.DatabasePath, importer.DatabaseExists);
 app.Run();
 
 public partial class Program { }

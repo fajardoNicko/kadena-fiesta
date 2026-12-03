@@ -1,0 +1,53 @@
+@model PresentModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Present · @Model.Topic.Name · Kadena Fiesta</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/handaan.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/kadena.css" asp-append-version="true" />
+</head>
+<body class="present-body">
+    <div class="present" data-present data-start="@Model.Start" data-exit="@Model.ExitUrl">
+        <header class="present-bar @(Model.Revised ? "is-revised" : "")">
+            <span class="present-kind">@Model.Label</span>
+            <span class="present-topic">@Model.Topic.Name</span>
+            <span class="present-count num" data-present-count aria-live="polite">Slide @(Model.Start + 1) of @Model.Slides.Length</span>
+            <span class="present-tools">
+                <button type="button" class="present-btn" data-present-full><i data-lucide="maximize"></i><span>Full screen</span></button>
+                <a class="present-btn" href="@Model.ExitUrl" data-present-exit><i data-lucide="x"></i><span>Exit</span></a>
+            </span>
+        </header>
+        @if (Model.Slides.Length == 0)
+        {
+            <div class="present-stage"><div class="empty"><i data-lucide="presentation"></i><h3>Nothing to present yet</h3><p>This deck has no slides.</p></div></div>
+        }
+        else
+        {
+            <div class="present-stage">
+                @for (int i = 0; i < Model.Slides.Length; i++)
+                {
+                    <section class="present-slide canvas" data-slide="@i" @(i == Model.Start ? "" : "hidden") aria-label="Slide @(i + 1) of @Model.Slides.Length">
+                        <partial name="_Slide" model="Model.Slides[i]" />
+                    </section>
+                }
+            </div>
+            <footer class="present-nav">
+                <button type="button" class="present-btn" data-present-prev aria-label="Previous slide"><i data-lucide="chevron-left"></i><span>Previous</span></button>
+                <span class="present-hint">← → arrow keys · Space · Home / End · Esc to exit</span>
+                <button type="button" class="present-btn" data-present-next aria-label="Next slide"><span>Next</span><i data-lucide="chevron-right"></i></button>
+            </footer>
+        }
+    </div>
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <script src="~/js/present.js" asp-append-version="true"></script>
+</body>
+</html>

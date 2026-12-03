@@ -30,6 +30,16 @@ public sealed class HomeModel
     public Topic[] Featured { get; init; } = Array.Empty<Topic>();
 }
 
+public sealed class PresentModel
+{
+    public required Topic Topic { get; init; }
+    public required string Label { get; init; }
+    public required bool Revised { get; init; }
+    public Slide[] Slides { get; init; } = Array.Empty<Slide>();
+    public int Start { get; init; }
+    public string ExitUrl { get; init; } = "/";
+}
+
 public sealed class SlideForm
 {
     public string Title { get; set; } = "";
@@ -65,6 +75,12 @@ public sealed class DeckModel
     };
     public string ActionBase => Mode == DeckModes.Revised ? $"/topic/{Topic.Id}/revised" : $"/topic/{Topic.Id}/original";
     public string SlideUrl(int index) => $"{PageUrl}?s={index + 1}";
+    public string PresentUrl => Mode switch
+    {
+        DeckModes.Revised => $"/topic/{Topic.Id}/present?from=revised&s={Selected + 1}",
+        DeckModes.Version => $"/version/{Version!.Id}/present?s={Selected + 1}",
+        _ => $"/topic/{Topic.Id}/present?s={Selected + 1}",
+    };
 }
 
 [Route("")]
@@ -73,12 +89,14 @@ public sealed class WorkspaceController : Controller
     private readonly PresentationService _presentations;
     private readonly RevisionEditor _editor;
     private readonly ImageUploads _uploads;
+    private readonly FiestackImporter _importer;
 
-    public WorkspaceController(PresentationService presentations, RevisionEditor editor, ImageUploads uploads)
+    public WorkspaceController(PresentationService presentations, RevisionEditor editor, ImageUploads uploads, FiestackImporter importer)
     {
         _presentations = presentations;
         _editor = editor;
         _uploads = uploads;
+        _importer = importer;
     }
 
     private SidebarModel Sidebar(int? topicId)
@@ -99,6 +117,14 @@ public sealed class WorkspaceController : Controller
             RevisionCount = _presentations.RevisionCount(),
             Featured = _presentations.Topics.Where(t => sidebar.WithOriginal.Contains(t.Id)).ToArray(),
         });
+    }
+
+    [HttpGet("how-it-works")]
+    public IActionResult HowItWorks()
+    {
+        ViewData["Sidebar"] = Sidebar(null);
+        var sample = _presentations.Topics.Select(t => _presentations.GetOriginal(t.Id)).FirstOrDefault(d => d != null);
+        return View(sample);
     }
 
     [HttpGet("topic/{id:int}")]
@@ -179,7 +205,7 @@ public sealed class WorkspaceController : Controller
     public IActionResult Start(int id) => Run(id, () =>
     {
         var w = _editor.StartFromOriginal(User.ToActor()!, id);
-        TempData["Success"] = $"Revised copy ready: {w.Slides.Count} brand-new slide nodes copied from the Original. Edit away — the Original stays untouched.";
+        TempData["Success"] = $"Revised copy ready: {w.Slides.Count} slides copied from the Original. Edit away — the Original stays untouched.";
         return 0;
     });
 
@@ -215,7 +241,7 @@ public sealed class WorkspaceController : Controller
     public IActionResult Delete(int id, int s) => Run(id, () =>
     {
         int index = _editor.Delete(User.ToActor()!, id, s - 1);
-        TempData["Success"] = $"Slide {s} removed — its neighbours are now linked to each other.";
+        TempData["Success"] = $"Slide {s} removed.";
         return index;
     });
 
@@ -239,9 +265,70 @@ public sealed class WorkspaceController : Controller
     public IActionResult Reset(int id) => Run(id, () =>
     {
         _editor.ResetToOriginal(User.ToActor()!, id);
-        TempData["Success"] = "Reset to Original: your working copy was rebuilt from a fresh deep copy of the Original.";
+        TempData["Success"] = "Reset to Original: your working copy now matches the Original again.";
         return 0;
     });
+
+    [Authorize, HttpPost("topic/{id:int}/revised/undo")]
+    public IActionResult Undo(int id) => Run(id, () =>
+    {
+        int index = _editor.UndoLast(User.ToActor()!, id);
+        TempData["Info"] = "Undone. Your previous change was reversed.";
+        return index;
+    });
+
+    [Authorize, HttpPost("topic/{id:int}/revised/redo")]
+    public IActionResult Redo(int id) => Run(id, () =>
+    {
+        int index = _editor.RedoLast(User.ToActor()!, id);
+        TempData["Info"] = "Redone.";
+        return index;
+    });
+
+    [Authorize, HttpPost("topic/{id:int}/revised/import")]
+    public IActionResult Import(int id, int s) => Run(id, () =>
+    {
+        var topic = _presentations.FindTopic(id)!;
+        var result = _importer.Import(topic);
+        int index = _editor.Add(User.ToActor()!, id, InsertWhere.After, s - 1, result.Slide);
+        TempData[result.FromFiestack ? "Success" : "Info"] = $"{result.Message} Added as slide {index + 1}.";
+        return index;
+    });
+
+    [HttpGet("topic/{id:int}/present")]
+    public IActionResult Present(int id, string? from, int s = 1)
+    {
+        var topic = _presentations.FindTopic(id);
+        if (topic == null) return NotFound();
+        if (from == DeckModes.Revised)
+        {
+            var actor = User.ToActor();
+            if (actor == null) return Challenge();
+            var w = _editor.Get(actor, id);
+            if (w == null) return Redirect($"/topic/{id}/revised");
+            Slide[] slides;
+            lock (w.Sync) slides = w.Slides.TraverseForward();
+            return View(new PresentModel { Topic = topic, Label = "Revised · working copy", Revised = true, Slides = slides, Start = Clamp(s - 1, slides.Length), ExitUrl = $"/topic/{id}/revised" });
+        }
+        var deck = _presentations.GetOriginal(id);
+        var original = deck?.Slides.TraverseForward() ?? Array.Empty<Slide>();
+        return View(new PresentModel { Topic = topic, Label = "Original", Revised = false, Slides = original, Start = Clamp(s - 1, original.Length), ExitUrl = $"/topic/{id}" });
+    }
+
+    [Authorize, HttpGet("version/{pid:int}/present")]
+    public IActionResult PresentVersion(int pid, int s = 1)
+    {
+        var deck = _presentations.LoadPresentation(pid);
+        if (deck == null || deck.Info.VersionType != VersionTypes.Revised) return NotFound();
+        var actor = User.ToActor()!;
+        if (deck.Info.SavedBy != actor.UserId && !actor.IsAdmin) return Forbid();
+        var slides = deck.Slides.TraverseForward();
+        return View("Present", new PresentModel
+        {
+            Topic = _presentations.FindTopic(deck.Info.TopicId)!, Label = deck.Info.Label, Revised = true, Slides = slides,
+            Start = Clamp(s - 1, slides.Length), ExitUrl = $"/version/{pid}",
+        });
+    }
 
     [Authorize, HttpPost("topic/{id:int}/revised/discard")]
     public IActionResult Discard(int id)

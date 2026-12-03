@@ -42,9 +42,9 @@
         <input type="hidden" name="s" value="@pos" />
         <fieldset class="where">
             <legend class="label">Where in the chain?</legend>
-            <label class="radio"><input type="radio" name="where" value="@InsertWhere.Start" /> At the start <span class="muted">(AddFirst)</span></label>
-            <label class="radio @(cur == null ? "hidden" : "")"><input type="radio" name="where" value="@InsertWhere.After" checked="@(cur != null)" /> After slide <span class="num">@pos</span> <span class="muted">(InsertAfter)</span></label>
-            <label class="radio"><input type="radio" name="where" value="@InsertWhere.End" checked="@(cur == null)" /> At the end <span class="muted">(AddLast)</span></label>
+            <label class="radio"><input type="radio" name="where" value="@InsertWhere.Start" /> At the start</label>
+            <label class="radio @(cur == null ? "hidden" : "")"><input type="radio" name="where" value="@InsertWhere.After" checked="@(cur != null)" /> After slide <span class="num">@pos</span></label>
+            <label class="radio"><input type="radio" name="where" value="@InsertWhere.End" checked="@(cur == null)" /> At the end</label>
         </fieldset>
         <div class="field">
             <label for="add-title">Title</label>

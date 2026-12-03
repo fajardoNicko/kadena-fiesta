@@ -195,3 +195,32 @@ input[type=file] { font: 500 var(--fs-14) var(--font-body); min-height: 44px; pa
 
 .versions h2 { display: inline-flex; align-items: center; gap: 8px; font-size: 1.25rem; }
 .row-current td { background: var(--gold-100); }
+
+.present-body { background: #0B2E22; min-height: 100vh; display: block; background-image: radial-gradient(circle at 50% 0, rgba(201,162,75,.18), transparent 60%); }
+.present { min-height: 100vh; display: flex; flex-direction: column; background: inherit; color: var(--cream); }
+.present-bar { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; padding: 10px var(--s-3); border-bottom: 2px solid var(--gold); background: var(--pine); }
+.present-bar.is-revised { background: var(--cranberry); }
+.present-kind { font-family: var(--font-head); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.present-topic { color: var(--gold); font-weight: 700; flex: 1; min-width: 0; }
+.present-count { font-weight: 700; }
+.present-tools { display: inline-flex; gap: var(--s-1); }
+.present-btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 14px; border-radius: var(--radius-sm);
+  background: rgba(255,255,255,.08); border: 1px solid rgba(201,162,75,.6); color: var(--cream); font: 700 var(--fs-14)/1 var(--font-body); cursor: pointer; text-decoration: none;
+}
+.present-btn:hover { background: rgba(201,162,75,.2); color: var(--gold); }
+.present-btn[disabled] { opacity: .4; cursor: not-allowed; }
+.present-stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: var(--s-3); cursor: pointer; }
+.present-slide { width: min(100%, calc((100vh - 170px) * 16 / 9)); max-width: none; }
+.present-slide[hidden] { display: none; }
+.present-nav { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); padding: 10px var(--s-3) var(--s-2); }
+.present-hint { font-size: var(--fs-12); color: #CFC3A6; text-align: center; }
+.present:fullscreen .present-bar, .present:fullscreen .present-nav { opacity: .15; transition: opacity .2s ease; }
+.present:fullscreen .present-bar:hover, .present:fullscreen .present-nav:hover { opacity: 1; }
+.present:fullscreen .present-slide { width: min(100%, calc((100vh - 120px) * 16 / 9)); }
+@media (max-width: 600px) { .present-btn span { display: none; } .present-hint { display: none; } }
+.deck-head-tools { display: flex; align-items: center; gap: var(--s-1); flex-wrap: wrap; }
+.present-link { background: rgba(255,255,255,.1); color: #fff; border-color: rgba(201,162,75,.7); }
+.present-link:hover { background: var(--gold); color: var(--ink); }
+.demo summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.card h3 { display: flex; align-items: center; gap: 8px; }

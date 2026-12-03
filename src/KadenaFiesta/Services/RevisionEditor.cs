@@ -20,7 +20,26 @@ public sealed class RevisionWorkspace
     public string SourceLabel { get; set; } = "Original";
     public bool Dirty { get; set; }
     public PresentationInfo? LastSaved { get; set; }
+    public SnapshotStack Undo { get; } = new(RevisionEditor.HistoryLimit);
+    public SnapshotStack Redo { get; } = new(RevisionEditor.HistoryLimit);
     public object Sync { get; } = new();
+
+    public EditSnapshot Snapshot() => new()
+    {
+        Slides = Slides.DeepCopy(),
+        Selected = Selected,
+        SourceLabel = SourceLabel,
+        BasedOnPresentationId = BasedOnPresentationId,
+    };
+
+    public void Restore(EditSnapshot snapshot)
+    {
+        Slides = snapshot.Slides;
+        Selected = snapshot.Slides.Count == 0 ? 0 : Math.Clamp(snapshot.Selected, 0, snapshot.Slides.Count - 1);
+        SourceLabel = snapshot.SourceLabel;
+        BasedOnPresentationId = snapshot.BasedOnPresentationId;
+        Dirty = true;
+    }
 }
 
 public sealed class WorkspaceStore
@@ -49,6 +68,7 @@ public sealed class WorkspaceStore
 
 public sealed class RevisionEditor
 {
+    public const int HistoryLimit = 30;
     private readonly PresentationService _presentations;
     private readonly WorkspaceStore _store;
 
@@ -148,6 +168,30 @@ public sealed class RevisionEditor
         return 0;
     });
 
+    public int UndoLast(Actor actor, int topicId)
+    {
+        var w = Require(actor, topicId);
+        lock (w.Sync)
+        {
+            if (w.Undo.IsEmpty) throw new KadenaException("Nothing to undo yet.");
+            w.Redo.Push(new EditSnapshot { Slides = w.Slides, Selected = w.Selected, SourceLabel = w.SourceLabel, BasedOnPresentationId = w.BasedOnPresentationId });
+            w.Restore(w.Undo.Pop());
+            return w.Selected;
+        }
+    }
+
+    public int RedoLast(Actor actor, int topicId)
+    {
+        var w = Require(actor, topicId);
+        lock (w.Sync)
+        {
+            if (w.Redo.IsEmpty) throw new KadenaException("Nothing to redo.");
+            w.Undo.Push(new EditSnapshot { Slides = w.Slides, Selected = w.Selected, SourceLabel = w.SourceLabel, BasedOnPresentationId = w.BasedOnPresentationId });
+            w.Restore(w.Redo.Pop());
+            return w.Selected;
+        }
+    }
+
     public PresentationInfo Save(Actor actor, int topicId)
     {
         var w = Require(actor, topicId);
@@ -170,7 +214,10 @@ public sealed class RevisionEditor
         var w = Require(actor, topicId);
         lock (w.Sync)
         {
+            var before = w.Snapshot();
             int selected = change(w);
+            w.Undo.Push(before);
+            w.Redo.Clear();
             w.Dirty = true;
             w.Selected = w.Slides.Count == 0 ? 0 : Math.Clamp(selected, 0, w.Slides.Count - 1);
             return w.Selected;
