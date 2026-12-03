@@ -2,39 +2,50 @@
 @{
     ViewData["Title"] = "My revisions";
     var sidebar = (SidebarModel)ViewData["Sidebar"]!;
+    var cats = sidebar.Categories;
+    int Tone(int categoryId) { var i = Array.FindIndex(cats, c => c.Id == categoryId); return i < 0 ? 0 : i % 8; }
+    var groups = Model.GroupBy(v => v.TopicId).ToArray();
 }
-<div class="page-head">
+<header class="page-head">
     <p class="eyebrow">Signed in as @User.Identity!.Name</p>
     <h1>My revisions</h1>
-    <p>Every Save creates a new numbered version. Versions are never overwritten, so you can always go back to an older one.</p>
-</div>
+    <p class="page-lede">Every Save creates a new numbered version. Versions are never overwritten, so you can always go back to an older one.</p>
+</header>
 @if (Model.Length == 0)
 {
-    <div class="empty">
-        <i data-lucide="history"></i>
-        <h3>Wala pang revision</h3>
+    <div class="empty empty-page">
+        <span class="parol parol-unlit" aria-hidden="true"></span>
+        <h2>Wala pang revision</h2>
         <p>Open a topic, create a revised copy, and press Save revision. Your versions will be listed here.</p>
-        <a class="btn btn-primary" href="/"><i data-lucide="presentation"></i> Browse topics</a>
+        <a class="btn btn-primary" href="/#browse"><i data-lucide="presentation"></i> Browse the festivals</a>
     </div>
 }
 else
 {
-    <div class="table-wrap">
-        <table class="table">
-            <thead><tr><th>Topic</th><th>Version</th><th>Saved</th><th class="num">Slides</th><th></th></tr></thead>
-            <tbody>
-                @foreach (var v in Model)
-                {
-                    var topic = sidebar.Topics.FirstOrDefault(t => t.Id == v.TopicId);
-                    <tr>
-                        <td><a href="/topic/@v.TopicId/revised"><strong>@topic?.Name</strong></a><br /><span class="muted text-small">@topic?.CategoryName</span></td>
-                        <td>@v.Label</td>
-                        <td class="num">@Fmt.Date(v.SavedAt)</td>
-                        <td class="num">@v.SlideCount</td>
-                        <td class="text-right"><a class="btn btn-ghost btn-sm" href="/version/@v.Id"><i data-lucide="eye"></i> View</a></td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+    <div class="revision-groups">
+        @foreach (var g in groups)
+        {
+            var topic = sidebar.Topics.FirstOrDefault(t => t.Id == g.Key);
+            <section class="revision-group tone-@(topic == null ? 0 : Tone(topic.CategoryId))">
+                <header class="revision-group-head">
+                    <div>
+                        <span class="bill-cat">@topic?.CategoryName</span>
+                        <h2><a href="/topic/@g.Key/revised">@topic?.Name</a></h2>
+                    </div>
+                    <a class="btn btn-quiet btn-sm" href="/topic/@g.Key/revised"><i data-lucide="pen-line"></i> Keep revising</a>
+                </header>
+                <ol class="version-list">
+                    @foreach (var v in g)
+                    {
+                        <li class="version-row">
+                            <span class="version-label">@v.Label<span class="sr-only"> of @topic?.Name</span></span>
+                            <span class="version-meta num">@Fmt.Date(v.SavedAt)</span>
+                            <span class="version-meta"><span class="num">@v.SlideCount</span> slides</span>
+                            <a class="btn btn-quiet btn-sm" href="/version/@v.Id"><i data-lucide="eye"></i> View</a>
+                        </li>
+                    }
+                </ol>
+            </section>
+        }
     </div>
 }

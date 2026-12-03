@@ -1,4 +1,4 @@
-# Kadena Fiesta — the doubly linked list
+# Kadena Fiesta: the doubly linked list
 
 Every presentation (the Original and each Revised copy) is a `SlideList`, which is a hand-written doubly linked list of `SlideNode`s. The list is what the app runs on. Previous/Next, the "Slide N of M" counter, the filmstrip, insert/delete/reorder, Present mode and saving all walk or relink these nodes. SQLite only stores the chain between runs.
 

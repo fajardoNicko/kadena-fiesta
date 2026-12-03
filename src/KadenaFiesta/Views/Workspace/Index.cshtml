@@ -1,73 +1,153 @@
 @model HomeModel
 @{
-    ViewData["Title"] = "Topics";
+    ViewData["Title"] = "Festivals";
+    var cats = Model.Sidebar.Categories;
+    int Tone(int categoryId) { var i = Array.FindIndex(cats, c => c.Id == categoryId); return i < 0 ? 0 : i % 8; }
+    string Short(string month) => month == "Movable" ? "Movable" : month.Length > 3 ? month[..3] : month;
 }
 <section class="hero">
-    <svg class="parol-deco" viewBox="0 0 120 120" aria-hidden="true">
-        <path d="M4 34 Q32 62 60 34 Q88 62 116 34" fill="none" stroke="#C9A24B" stroke-width="1.5" opacity=".8" />
-        <g transform="translate(18 52) scale(.55)"><path d="M0 -18L4.11 -5.66L17.12 -5.56L6.66 2.16L10.58 14.56L0 7L-10.58 14.56L-6.66 2.16L-17.12 -5.56L-4.11 -5.66Z" fill="none" stroke="#C9A24B" stroke-width="3"/><circle r="4" fill="#C9A24B"/></g>
-        <g transform="translate(60 50) scale(.8)"><path d="M0 -18L4.11 -5.66L17.12 -5.56L6.66 2.16L10.58 14.56L0 7L-10.58 14.56L-6.66 2.16L-17.12 -5.56L-4.11 -5.66Z" fill="none" stroke="#C9A24B" stroke-width="2.4"/><circle r="4" fill="#9B1B30"/></g>
-        <g transform="translate(102 52) scale(.55)"><path d="M0 -18L4.11 -5.66L17.12 -5.56L6.66 2.16L10.58 14.56L0 7L-10.58 14.56L-6.66 2.16L-17.12 -5.56L-4.11 -5.66Z" fill="none" stroke="#C9A24B" stroke-width="3"/><circle r="4" fill="#C9A24B"/></g>
-    </svg>
-    <p class="eyebrow">Handaan Suite · Presentation builder</p>
-    <h1>Every slide, linked like a lantern chain.</h1>
-    <p>Pick a Philippine festival, read the admin’s Original deck, then build your own Revised copy — add, edit, delete and reorder slides without ever touching the Original.</p>
-    <div class="hero-stats">
-        <div><span class="num">@Model.Sidebar.Categories.Length</span> categories</div>
-        <div><span class="num">@Model.Sidebar.Topics.Length</span> festival topics</div>
-        <div><span class="num">@Model.OriginalCount</span> original decks</div>
-        <div><span class="num">@Model.RevisionCount</span> saved revisions</div>
+    <div class="hero-copy">
+        <p class="eyebrow">Handaan Suite · Presentation builder</p>
+        <h1>Every slide, linked like a <em>lantern chain.</em></h1>
+        <p class="hero-lede">Pick a Philippine festival, read the admin’s Original deck, then build your own Revised copy. Add, edit, delete and reorder slides without ever touching the Original.</p>
+        <div class="hero-actions">
+            <a class="btn btn-primary" href="#browse"><i data-lucide="list-tree"></i> Browse the festivals</a>
+            <a class="btn btn-quiet" href="/how-it-works"><i data-lucide="link-2"></i> How the chain works</a>
+        </div>
     </div>
+    <figure class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 480 320" role="presentation">
+            <defs>
+                <symbol id="hero-parol" viewBox="0 0 40 52">
+                    <rect x="19.3" y="0" width="1.4" height="7" />
+                    <circle cx="20" cy="22" r="15" fill="none" stroke="currentColor" stroke-width="1.6" />
+                    <path d="M20 8L23.53 17.15L33.31 17.67L25.71 23.85L28.23 33.33L20 28L11.77 33.33L14.29 23.85L6.69 17.67L16.47 17.15Z" />
+                    <path d="M17 37L15 50M20 38L20 51M23 37L25 50" stroke="currentColor" stroke-width="1.4" />
+                </symbol>
+                <pattern id="hero-weave" width="24" height="12" patternUnits="userSpaceOnUse">
+                    <rect width="24" height="12" fill="#141D42" />
+                    <path d="M6 1L11 6L6 11L1 6Z" fill="#C98A1B" />
+                    <path d="M18 1L23 6L18 11L13 6Z" fill="#F3EADB" />
+                    <path d="M18 4L20 6L18 8L16 6Z" fill="#8E1B1B" />
+                </pattern>
+            </defs>
+            <rect width="480" height="320" rx="6" fill="#141D42" />
+            <ellipse cx="240" cy="40" rx="200" ry="190" fill="#F3EADB" opacity=".07" />
+            <rect x="124" y="146" width="232" height="128" rx="2" fill="#FBF6EC" />
+            <rect x="124" y="146" width="232" height="8" fill="url(#hero-weave)" />
+            <rect x="144" y="174" width="128" height="10" rx="1" fill="#1E2A5A" />
+            <rect x="144" y="196" width="168" height="4" rx="1" fill="#8B7B66" />
+            <rect x="144" y="208" width="148" height="4" rx="1" fill="#8B7B66" />
+            <rect x="144" y="220" width="160" height="4" rx="1" fill="#8B7B66" />
+            <path d="M144 236h6l3-3 3 3h6" stroke="#C98A1B" stroke-width="1.5" fill="none" />
+            <rect x="0" y="274" width="480" height="46" fill="#3A2618" />
+            <path d="M0 286H480M0 300H480" stroke="#4E3422" stroke-width="1" />
+            <rect x="0" y="274" width="480" height="6" fill="url(#hero-weave)" />
+            <path d="M0 0H48V274Q30 260 0 274Z" fill="#6E1414" />
+            <path d="M8 0V266M20 0V262M32 0V266" stroke="#8E1B1B" stroke-width="5" />
+            <path d="M480 0H432V274Q450 260 480 274Z" fill="#6E1414" />
+            <path d="M472 0V266M460 0V262M448 0V266" stroke="#8E1B1B" stroke-width="5" />
+            <rect x="0" y="0" width="480" height="20" fill="#5A1010" />
+            <path d="M0 20Q20 44 40 20Q60 44 80 20Q100 44 120 20Q140 44 160 20Q180 44 200 20Q220 44 240 20Q260 44 280 20Q300 44 320 20Q340 44 360 20Q380 44 400 20Q420 44 440 20Q460 44 480 20Z" fill="#8E1B1B" />
+            <rect x="0" y="14" width="480" height="6" fill="url(#hero-weave)" />
+            <path d="M60 62Q240 122 420 62" fill="none" stroke="#C98A1B" stroke-width="2" stroke-dasharray="5 2" />
+            <use href="#hero-parol" x="84" y="67" width="24" height="32" fill="#C98A1B" color="#C98A1B" />
+            <use href="#hero-parol" x="153" y="81" width="30" height="40" fill="#F3EADB" color="#F3EADB" />
+            <use href="#hero-parol" x="221" y="86" width="38" height="50" fill="#E2453A" color="#C98A1B" />
+            <use href="#hero-parol" x="297" y="81" width="30" height="40" fill="#F3EADB" color="#F3EADB" />
+            <use href="#hero-parol" x="372" y="67" width="24" height="32" fill="#C98A1B" color="#C98A1B" />
+        </svg>
+    </figure>
 </section>
+
+<dl class="marquee">
+    <div><dt class="num">@Model.Sidebar.Categories.Length</dt><dd>categories</dd></div>
+    <div><dt class="num">@Model.Sidebar.Topics.Length</dt><dd>festival topics</dd></div>
+    <div><dt class="num">@Model.OriginalCount</dt><dd>original decks</dd></div>
+    <div><dt class="num">@Model.RevisionCount</dt><dd>saved revisions</dd></div>
+</dl>
 
 @if (Model.Featured.Length > 0)
 {
-    <section class="mb-3">
-        <div class="row-between mb-2">
-            <h2 class="mb-0">Ready to present</h2>
-            <span class="muted">Topics that already have an Original deck</span>
+    <section class="section">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Now showing</p>
+                <h2>Ready to present</h2>
+            </div>
+            <p class="section-note">These topics already have an Original deck from the admin.</p>
         </div>
-        <div class="featured">
+        <ol class="playbill">
             @foreach (var t in Model.Featured)
             {
-                <a class="featured-card" href="/topic/@t.Id">
-                    <span class="link-parol" aria-hidden="true"></span>
-                    <span class="featured-cat">@t.CategoryName</span>
-                    <strong>@t.Name</strong>
-                    <span class="muted">@t.Location · @t.DateText</span>
-                </a>
+                <li class="bill tone-@Tone(t.CategoryId)">
+                    <a href="/topic/@t.Id">
+                        <span class="bill-poster" aria-hidden="true"><span class="parol"></span></span>
+                        <span class="bill-body">
+                            <span class="bill-cat">@t.CategoryName</span>
+                            <strong class="bill-title">@t.Name</strong>
+                            <span class="bill-meta">@t.Location</span>
+                            <span class="bill-meta">@t.DateText</span>
+                        </span>
+                        <span class="bill-go">Open the deck <i data-lucide="arrow-right"></i></span>
+                    </a>
+                </li>
             }
-        </div>
+        </ol>
     </section>
 }
 
-<h2>Browse by category</h2>
-<div class="cat-grid">
-    @foreach (var c in Model.Sidebar.Categories)
-    {
-        var topics = Model.Sidebar.Topics.Where(x => x.CategoryId == c.Id).ToArray();
-        <section class="cat-card">
-            <header>
-                <span class="cat-icon"><i data-lucide="@c.Icon"></i></span>
-                <div>
-                    <h3>@c.Name</h3>
-                    <span class="muted num">@topics.Length topics</span>
-                </div>
-            </header>
-            <ul class="cat-topics">
-                @foreach (var t in topics)
-                {
-                    var has = Model.Sidebar.WithOriginal.Contains(t.Id);
-                    <li>
-                        <a href="/topic/@t.Id">
-                            <span class="topic-dot @(has ? "on" : "")" aria-hidden="true"></span>
-                            <span class="topic-name">@t.Name</span>
-                            <span class="topic-when muted">@(t.Month == "Movable" ? "Movable" : t.Month[..3])</span>
-                        </a>
-                    </li>
-                }
-            </ul>
-        </section>
-    }
-</div>
-<p class="legend mt-3"><span class="topic-dot on" aria-hidden="true"></span> has an Original deck · festival details follow Appendix A and still need verification with the NCCA or the Tourism Promotions Board.</p>
+<section class="section browse" id="browse" data-tabs>
+    <div class="section-head">
+        <div>
+            <p class="eyebrow">The festival index</p>
+            <h2>Browse by category</h2>
+        </div>
+        <p class="section-note"><span class="topic-dot on" aria-hidden="true"></span> has an Original deck</p>
+    </div>
+    <div class="browse-grid">
+        <div class="cat-index" role="tablist" aria-label="Festival categories" aria-orientation="vertical">
+            @for (int i = 0; i < cats.Length; i++)
+            {
+                var c = cats[i];
+                var n = Model.Sidebar.Topics.Count(x => x.CategoryId == c.Id);
+                <button type="button" role="tab" class="cat-tab tone-@(i % 8)" id="cat-tab-@c.Id" aria-controls="cat-panel-@c.Id" aria-selected="@(i == 0 ? "true" : "false")" data-tab>
+                    <i data-lucide="@c.Icon"></i><span class="cat-tab-name">@c.Name</span><span class="cat-tab-count num">@n</span>
+                </button>
+            }
+        </div>
+        <div class="cat-panels">
+            @for (int i = 0; i < cats.Length; i++)
+            {
+                var c = cats[i];
+                var topics = Model.Sidebar.Topics.Where(x => x.CategoryId == c.Id).ToArray();
+                var ready = topics.Count(x => Model.Sidebar.WithOriginal.Contains(x.Id));
+                <section class="cat-panel tone-@(i % 8)" id="cat-panel-@c.Id" role="tabpanel" aria-labelledby="cat-tab-@c.Id" tabindex="0" data-panel>
+                    <header class="cat-panel-head">
+                        <span class="cat-badge" aria-hidden="true"><i data-lucide="@c.Icon"></i></span>
+                        <div>
+                            <h3>@c.Name</h3>
+                            <p class="cat-panel-count"><span class="num">@topics.Length</span> topics · <span class="num">@ready</span> with an Original deck</p>
+                        </div>
+                    </header>
+                    <ul class="topic-list">
+                        @foreach (var t in topics)
+                        {
+                            var has = Model.Sidebar.WithOriginal.Contains(t.Id);
+                            <li>
+                                <a href="/topic/@t.Id">
+                                    <span class="topic-dot @(has ? "on" : "")" aria-hidden="true"></span>
+                                    <span class="topic-name">@t.Name</span>
+                                    <span class="topic-place">@t.Location</span>
+                                    <span class="topic-month">@Short(t.Month)</span>
+                                    @if (!has) { <span class="sr-only">(no original yet)</span> }
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
+        </div>
+    </div>
+    <p class="fineprint">Festival details follow Appendix A and still need verification with the NCCA or the Tourism Promotions Board.</p>
+</section>

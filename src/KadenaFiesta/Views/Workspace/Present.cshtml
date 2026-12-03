@@ -8,16 +8,16 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Present · @Model.Topic.Name · Kadena Fiesta</title>
+    <meta name="theme-color" content="#0E0B09" />
     <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="~/css/handaan.css" asp-append-version="true" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/kadena.css" asp-append-version="true" />
 </head>
 <body class="present-body">
-    <div class="present" data-present data-start="@Model.Start" data-exit="@Model.ExitUrl">
-        <header class="present-bar @(Model.Revised ? "is-revised" : "")">
+    <div class="present @(Model.Revised ? "is-revised" : "is-original")" data-present data-start="@Model.Start" data-exit="@Model.ExitUrl">
+        <header class="present-bar">
             <span class="present-kind">@Model.Label</span>
             <span class="present-topic">@Model.Topic.Name</span>
             <span class="present-count num" data-present-count aria-live="polite">Slide @(Model.Start + 1) of @Model.Slides.Length</span>
@@ -26,13 +26,15 @@
                 <a class="present-btn" href="@Model.ExitUrl" data-present-exit><i data-lucide="x"></i><span>Exit</span></a>
             </span>
         </header>
+        <div class="weave weave-present" aria-hidden="true"></div>
         @if (Model.Slides.Length == 0)
         {
-            <div class="present-stage"><div class="empty"><i data-lucide="presentation"></i><h3>Nothing to present yet</h3><p>This deck has no slides.</p></div></div>
+            <div class="present-stage"><div class="valance" aria-hidden="true"></div><div class="empty empty-stage"><span class="parol parol-unlit" aria-hidden="true"></span><h3>Nothing to present yet</h3><p>This deck has no slides.</p><a class="btn btn-quiet-dark" href="@Model.ExitUrl"><i data-lucide="arrow-left"></i> Back to the deck</a></div></div>
         }
         else
         {
             <div class="present-stage">
+                <div class="valance" aria-hidden="true"></div>
                 @for (int i = 0; i < Model.Slides.Length; i++)
                 {
                     <section class="present-slide canvas" data-slide="@i" @(i == Model.Start ? "" : "hidden") aria-label="Slide @(i + 1) of @Model.Slides.Length">

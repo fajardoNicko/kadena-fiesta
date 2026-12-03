@@ -23,7 +23,7 @@ public sealed class OriginalController : Controller
     public IActionResult Create(int id) => Run(id, () =>
     {
         _presentations.CreateOriginal(User.ToActor()!, id);
-        TempData["Success"] = "Original created with a title slide. Add the festival information slide by slide — every change is saved right away.";
+        TempData["Success"] = "Original created with a title slide. Add the festival information slide by slide. Every change is saved right away.";
         return 0;
     });
 

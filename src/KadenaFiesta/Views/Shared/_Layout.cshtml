@@ -10,27 +10,29 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@(ViewData["Title"] is string t ? t + " · " : "")Kadena Fiesta</title>
-    <meta name="description" content="Kadena Fiesta — every slide, linked like a lantern chain." />
+    <meta name="description" content="Kadena Fiesta: every slide, linked like a lantern chain." />
+    <meta name="theme-color" content="#141D42" />
     <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="~/css/handaan.css" asp-append-version="true" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/kadena.css" asp-append-version="true" />
 </head>
 <body>
-    <header class="hd-header">
-        <div class="container">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+        <div class="container header-row">
             <a class="brand" href="/">
-                <img src="~/img/logo.svg" alt="" />
-                <span>
+                <img src="~/img/logo.svg" alt="" width="44" height="44" />
+                <span class="brand-text">
                     <span class="brand-name">Kadena Fiesta</span>
                     <span class="brand-tag">Every slide, linked like a lantern chain.</span>
                 </span>
             </a>
-            <button class="nav-toggle" type="button" aria-label="Open menu" data-nav-toggle><i data-lucide="menu"></i></button>
-            <nav class="hd-nav" data-nav>
-                <a href="/" class="@Active("/")"><i data-lucide="presentation"></i> Topics</a>
+            <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" data-nav-toggle><i data-lucide="menu"></i></button>
+            <nav class="site-nav" data-nav aria-label="Main">
+                <a href="/" class="@Active("/")"><i data-lucide="presentation"></i> Festivals</a>
+                <a href="/how-it-works" class="@Active("/how-it-works")"><i data-lucide="link-2"></i> How it works</a>
                 @if (signedIn)
                 {
                     <a href="/versions" class="@Active("/version")"><i data-lucide="history"></i> My revisions</a>
@@ -41,24 +43,25 @@
                 }
                 else
                 {
-                    <a href="/account/login?returnUrl=@Uri.EscapeDataString(path + Context.Request.QueryString)" class="@Active("/account")"><i data-lucide="log-in"></i> Sign in</a>
+                    <a href="/account/login?returnUrl=@Uri.EscapeDataString(path + Context.Request.QueryString)" class="nav-signin @Active("/account")"><i data-lucide="log-in"></i> Sign in</a>
                 }
             </nav>
         </div>
     </header>
-    <div class="banderitas" aria-hidden="true"></div>
+    <div class="weave weave-header" aria-hidden="true"></div>
 
-    <main class="page">
+    <main class="page" id="main">
         <div class="container @(ViewData["Wide"] is true ? "container-wide" : "")">
             <partial name="_Flash" />
             @RenderBody()
         </div>
     </main>
 
-    <footer class="hd-footer">
-        <div class="container">
-            <span>Kadena Fiesta · part of <strong>Handaan Suite</strong> · <a href="/how-it-works">How it works</a></span>
-            <span>Maligayang Pasko at Manigong Bagong Taon!</span>
+    <footer class="site-footer">
+        <div class="weave weave-footer" aria-hidden="true"></div>
+        <div class="container footer-row">
+            <span class="footer-brand"><img src="~/img/logo.svg" alt="" width="28" height="28" /> Kadena Fiesta <span class="footer-sep">·</span> part of Handaan Suite</span>
+            <span class="footer-links"><a href="/">Festivals</a><a href="/how-it-works">How it works</a></span>
         </div>
     </footer>
 

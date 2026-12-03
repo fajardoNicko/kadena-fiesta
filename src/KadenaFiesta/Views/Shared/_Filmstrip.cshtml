@@ -1,15 +1,15 @@
 @model DeckModel
-<div class="chain-wrap" aria-label="Slide chain">
-    <ol class="chain @(Model.Mode == DeckModes.Revised ? "chain-revised" : "")">
+<div class="chain-wrap @(Model.Mode == DeckModes.Original ? "chain-original" : "chain-revised")">
+    <p class="chain-caption"><span>The lantern chain</span><span class="num">@Model.Count slides</span></p>
+    <ol class="chain" aria-label="Slide chain">
         @for (int i = 0; i < Model.Nodes.Length; i++)
         {
             var node = Model.Nodes[i];
             var sel = i == Model.Selected;
             <li class="link @(sel ? "selected" : "")">
                 <a href="@Model.SlideUrl(i)#canvas" title="Slide @(i + 1): @node.Data.Title" @(sel ? "aria-current=true" : "")>
-                    <span class="link-parol" aria-hidden="true"></span>
-                    <span class="link-thumb"><partial name="_Slide" model="node.Data" /></span>
-                    <span class="link-no num">@(i + 1)</span>
+                    <span class="link-lantern" aria-hidden="true"><span class="parol"></span></span>
+                    <span class="link-thumb"><partial name="_Slide" model="node.Data" /><span class="link-no num">@(i + 1)</span></span>
                     <span class="link-title">@node.Data.Title</span>
                 </a>
             </li>
