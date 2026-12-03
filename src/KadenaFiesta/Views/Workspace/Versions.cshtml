@@ -1,0 +1,40 @@
+@model PresentationInfo[]
+@{
+    ViewData["Title"] = "My revisions";
+    var sidebar = (SidebarModel)ViewData["Sidebar"]!;
+}
+<div class="page-head">
+    <p class="eyebrow">Signed in as @User.Identity!.Name</p>
+    <h1>My revisions</h1>
+    <p>Every Save creates a new numbered version. Versions are never overwritten, so you can always go back to an older one.</p>
+</div>
+@if (Model.Length == 0)
+{
+    <div class="empty">
+        <i data-lucide="history"></i>
+        <h3>Wala pang revision</h3>
+        <p>Open a topic, create a revised copy, and press Save revision. Your versions will be listed here.</p>
+        <a class="btn btn-primary" href="/"><i data-lucide="presentation"></i> Browse topics</a>
+    </div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th>Topic</th><th>Version</th><th>Saved</th><th class="num">Slides</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var v in Model)
+                {
+                    var topic = sidebar.Topics.FirstOrDefault(t => t.Id == v.TopicId);
+                    <tr>
+                        <td><a href="/topic/@v.TopicId/revised"><strong>@topic?.Name</strong></a><br /><span class="muted text-small">@topic?.CategoryName</span></td>
+                        <td>@v.Label</td>
+                        <td class="num">@Fmt.Date(v.SavedAt)</td>
+                        <td class="num">@v.SlideCount</td>
+                        <td class="text-right"><a class="btn btn-ghost btn-sm" href="/version/@v.Id"><i data-lucide="eye"></i> View</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

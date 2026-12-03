@@ -1,0 +1,203 @@
+@model DeckModel
+@{
+    ViewData["Title"] = Model.Topic.Name + (Model.Mode == DeckModes.Original ? " · Original" : Model.Mode == DeckModes.Revised ? " · Revised" : " · " + Model.Version!.Label);
+    ViewData["Wide"] = true;
+    var t = Model.Topic;
+    var isOriginal = Model.Mode == DeckModes.Original;
+    var w = Model.Workspace;
+    string headLabel = isOriginal ? "Original" : "Revised";
+    string subLabel = Model.Mode switch
+    {
+        DeckModes.Original => Model.HasOriginal ? (Model.CanEditOriginal ? "Admin can edit · changes save immediately" : "Read-only") : "Not created yet",
+        DeckModes.Revised => w == null ? "No working copy yet" : (w.Dirty ? $"Working copy from {w.SourceLabel} · unsaved changes" : $"Working copy from {w.SourceLabel} · all changes saved"),
+        _ => $"{Model.Version!.Label} · saved {Fmt.Date(Model.Version.SavedAt)} · read-only",
+    };
+    var prevUrl = Model.Selected > 0 ? Model.SlideUrl(Model.Selected - 1) + "#canvas" : null;
+    var nextUrl = Model.Selected < Model.Count - 1 ? Model.SlideUrl(Model.Selected + 1) + "#canvas" : null;
+}
+<div class="workspace">
+    <aside class="ws-side">
+        <partial name="_Sidebar" model="Model.Sidebar" />
+    </aside>
+
+    <section class="ws-main">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="/">Topics</a><span class="sep">◆</span><span>@t.CategoryName</span><span class="sep">◆</span><span>@t.Name</span>
+        </nav>
+        <div class="topic-head">
+            <div>
+                <h1>@t.Name</h1>
+                <p class="topic-meta">
+                    <span><i data-lucide="map-pin"></i> @t.Location</span>
+                    <span><i data-lucide="map"></i> @t.Region</span>
+                    <span><i data-lucide="calendar-days"></i> @t.DateText@(t.DateText != t.Month && t.Month != "Movable" ? $" · {t.Month}" : "")</span>
+                </p>
+            </div>
+        </div>
+
+        <nav class="deck-tabs" aria-label="Original or revised">
+            <a href="/topic/@t.Id" class="deck-tab tab-original @(isOriginal ? "active" : "")"><i data-lucide="lock-keyhole"></i> Original</a>
+            <a href="/topic/@t.Id/revised" class="deck-tab tab-revised @(!isOriginal ? "active" : "")"><i data-lucide="pen-line"></i> Revised @if (w != null && w.Dirty) { <span class="dirty-dot" title="Unsaved changes"></span> }</a>
+        </nav>
+
+        <div class="deck @(isOriginal ? "deck-original" : "deck-revised")" id="canvas">
+            <header class="deck-head">
+                <div class="deck-label">
+                    <span class="deck-kind">@headLabel</span>
+                    <span class="deck-sub">@subLabel</span>
+                </div>
+                @if (Model.Count > 0)
+                {
+                    <div class="deck-counter num" aria-live="polite">Slide <strong>@(Model.Selected + 1)</strong> of <strong>@Model.Count</strong></div>
+                }
+            </header>
+
+            @if (isOriginal && !Model.HasOriginal)
+            {
+                <div class="empty deck-empty">
+                    <i data-lucide="presentation"></i>
+                    <h3>The admin has not created the original yet</h3>
+                    <p>Once the admin enters the festival information for @t.Name, the Original slides will appear here and you can make a revised copy.</p>
+                </div>
+            }
+            else if (!isOriginal && Model.Mode == DeckModes.Revised && w == null)
+            {
+                <div class="empty deck-empty">
+                    <i data-lucide="copy-plus"></i>
+                    @if (Model.HasOriginal)
+                    {
+                        <h3>Make your own revised copy</h3>
+                        <p>Kadena Fiesta deep-copies the Original: every slide becomes a brand-new node, so nothing you change here can touch the Original.</p>
+                        <form method="post" action="/topic/@t.Id/revised/start" asp-antiforgery="true">
+                            <button class="btn btn-primary" type="submit" data-busy-text="Copying…"><i data-lucide="copy-plus"></i> Create revised copy</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <h3>The admin has not created the original yet</h3>
+                        <p>A revised copy starts from the Original, so this topic has to wait for the admin.</p>
+                    }
+                </div>
+            }
+            else if (Model.Count == 0)
+            {
+                <div class="empty deck-empty">
+                    <i data-lucide="layers"></i>
+                    <h3>This chain has no slides</h3>
+                    <p>@(Model.Editable ? "Add the first slide with the form below." : "There is nothing to show yet.")</p>
+                </div>
+            }
+            else
+            {
+                <div class="stage">
+                    <a class="btn btn-ghost icon-btn stage-nav @(prevUrl == null ? "disabled" : "")" href="@(prevUrl ?? "#")" aria-label="Previous slide" data-key-prev><i data-lucide="chevron-left"></i></a>
+                    <div class="canvas"><partial name="_Slide" model="Model.Current" /></div>
+                    <a class="btn btn-ghost icon-btn stage-nav @(nextUrl == null ? "disabled" : "")" href="@(nextUrl ?? "#")" aria-label="Next slide" data-key-next><i data-lucide="chevron-right"></i></a>
+                </div>
+                <div class="stage-bar">
+                    <div class="btn-group">
+                        <a class="btn btn-ghost btn-sm @(prevUrl == null ? "disabled" : "")" href="@(prevUrl ?? "#")"><i data-lucide="arrow-left"></i> Previous</a>
+                        <a class="btn btn-ghost btn-sm @(nextUrl == null ? "disabled" : "")" href="@(nextUrl ?? "#")">Next <i data-lucide="arrow-right"></i></a>
+                    </div>
+                    @if (isOriginal && Model.Original?.SourceNote is { Length: > 0 } note)
+                    {
+                        <span class="badge badge-low"><i data-lucide="shield-alert"></i> @note</span>
+                    }
+                </div>
+                <partial name="_Filmstrip" model="Model" />
+            }
+
+            @if (Model.Editable)
+            {
+                <div class="toolbar" role="toolbar" aria-label="Slide tools">
+                    @if (Model.Count > 0)
+                    {
+                        <div class="btn-group">
+                            <form method="post" action="@Model.ActionBase/move" asp-antiforgery="true">
+                                <input type="hidden" name="s" value="@(Model.Selected + 1)" /><input type="hidden" name="dir" value="left" />
+                                <button class="btn btn-ghost btn-sm" type="submit" disabled="@(Model.Selected == 0)"><i data-lucide="move-left"></i> Move left</button>
+                            </form>
+                            <form method="post" action="@Model.ActionBase/move" asp-antiforgery="true">
+                                <input type="hidden" name="s" value="@(Model.Selected + 1)" /><input type="hidden" name="dir" value="right" />
+                                <button class="btn btn-ghost btn-sm" type="submit" disabled="@(Model.Selected >= Model.Count - 1)"><i data-lucide="move-right"></i> Move right</button>
+                            </form>
+                            <form method="post" action="@Model.ActionBase/delete" asp-antiforgery="true" data-confirm="Delete slide @(Model.Selected + 1) “@Model.Current!.Title”?">
+                                <input type="hidden" name="s" value="@(Model.Selected + 1)" />
+                                <button class="btn btn-danger-ghost btn-sm" type="submit"><i data-lucide="trash-2"></i> Delete</button>
+                            </form>
+                        </div>
+                    }
+                    @if (!isOriginal)
+                    {
+                        <div class="btn-group toolbar-end">
+                            <form method="post" action="/topic/@t.Id/revised/reset" asp-antiforgery="true" data-confirm="Rebuild your working copy from the Original? Unsaved changes will be lost.">
+                                <button class="btn btn-ghost btn-sm" type="submit" disabled="@(!Model.HasOriginal)"><i data-lucide="rotate-ccw"></i> Reset to Original</button>
+                            </form>
+                            <form method="post" action="/topic/@t.Id/revised/discard" asp-antiforgery="true" data-confirm="Close the working copy and discard unsaved changes?">
+                                <button class="btn btn-ghost btn-sm" type="submit"><i data-lucide="x"></i> Close copy</button>
+                            </form>
+                            <form method="post" action="/topic/@t.Id/revised/save" asp-antiforgery="true">
+                                <button class="btn btn-primary" type="submit" data-busy-text="Saving…" disabled="@(Model.Count == 0)"><i data-lucide="save"></i> Save revision</button>
+                            </form>
+                        </div>
+                    }
+                </div>
+                <partial name="_SlideForms" model="Model" />
+            }
+            else if (isOriginal && Model.HasOriginal)
+            {
+                <div class="toolbar">
+                    <p class="muted mb-0"><i data-lucide="lock-keyhole"></i> The Original is read-only. Make your own version in the Revised tab.</p>
+                    <a class="btn btn-primary toolbar-end" href="/topic/@t.Id/revised"><i data-lucide="copy-plus"></i> @(w == null ? "Create revised copy" : "Continue revising")</a>
+                </div>
+            }
+            else if (Model.Mode == DeckModes.Version)
+            {
+                <div class="toolbar">
+                    <p class="muted mb-0"><i data-lucide="history"></i> Saved versions never change. Open it in the editor to build the next version from it.</p>
+                    @if (Model.Version!.SavedBy == User.ToActor()?.UserId)
+                    {
+                        <form method="post" action="/topic/@t.Id/revised/open/@Model.Version.Id" asp-antiforgery="true" class="toolbar-end" data-confirm="@(w != null && w.Dirty ? "Your current working copy has unsaved changes. Replace it with this version?" : "")">
+                            <button class="btn btn-primary" type="submit"><i data-lucide="folder-open"></i> Open in editor</button>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
+
+        @if (!isOriginal)
+        {
+            <section class="versions card mt-3">
+                <div class="card-head">
+                    <h2><i data-lucide="history"></i> Saved versions</h2>
+                    <span class="badge badge-muted num">@Model.Versions.Length saved</span>
+                </div>
+                @if (Model.Versions.Length == 0)
+                {
+                    <p class="muted mb-0">No saved revisions yet for this topic. Each Save creates a new numbered version with its own timestamp.</p>
+                }
+                else
+                {
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead><tr><th>Version</th><th>Saved</th><th class="num">Slides</th><th>Built from</th><th></th></tr></thead>
+                            <tbody>
+                                @foreach (var v in Model.Versions)
+                                {
+                                    var current = Model.Version?.Id == v.Id;
+                                    <tr class="@(current ? "row-current" : "")">
+                                        <td><strong>@v.Label</strong></td>
+                                        <td class="num">@Fmt.Date(v.SavedAt)</td>
+                                        <td class="num">@v.SlideCount</td>
+                                        <td class="muted">@(v.BasedOnPresentationId == Model.Original?.Id ? "Original" : Model.Versions.FirstOrDefault(x => x.Id == v.BasedOnPresentationId)?.Label ?? "—")</td>
+                                        <td class="text-right"><a class="btn btn-ghost btn-sm" href="/version/@v.Id"><i data-lucide="eye"></i> View</a></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+        }
+    </section>
+</div>

@@ -1,0 +1,40 @@
+@model Slide
+@{
+    var lines = Model.BodyLines();
+}
+<div class="slide slide-@Model.Layout">
+    <span class="slide-corner" aria-hidden="true"></span>
+    @if (Model.Layout == SlideLayouts.Title)
+    {
+        <div class="slide-title-block">
+            <span class="slide-parol" aria-hidden="true"></span>
+            <h2 class="slide-heading">@Model.Title</h2>
+            @foreach (var l in lines) { <p class="slide-sub">@l</p> }
+            @if (!string.IsNullOrEmpty(Model.ImagePath)) { <img class="slide-img-title" src="@Model.ImagePath" alt="" /> }
+        </div>
+    }
+    else
+    {
+        <h2 class="slide-heading">@Model.Title</h2>
+        <div class="slide-body @(Model.Layout == SlideLayouts.Image && !string.IsNullOrEmpty(Model.ImagePath) ? "has-img" : "")">
+            @if (Model.Layout == SlideLayouts.Image && !string.IsNullOrEmpty(Model.ImagePath))
+            {
+                <img class="slide-img" src="@Model.ImagePath" alt="Picture for @Model.Title" />
+            }
+            @if (lines.Length > 0)
+            {
+                <ul class="slide-points">
+                    @foreach (var l in lines) { <li>@l</li> }
+                </ul>
+            }
+            else if (Model.Layout != SlideLayouts.Image || string.IsNullOrEmpty(Model.ImagePath))
+            {
+                <p class="slide-empty">No text on this slide yet.</p>
+            }
+        </div>
+        @if (Model.Layout != SlideLayouts.Image && !string.IsNullOrEmpty(Model.ImagePath))
+        {
+            <img class="slide-img-float" src="@Model.ImagePath" alt="" />
+        }
+    }
+</div>

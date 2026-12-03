@@ -1,0 +1,22 @@
+@model DeckModel
+<div class="chain-wrap" aria-label="Slide chain">
+    <ol class="chain @(Model.Mode == DeckModes.Revised ? "chain-revised" : "")">
+        @for (int i = 0; i < Model.Nodes.Length; i++)
+        {
+            var node = Model.Nodes[i];
+            var sel = i == Model.Selected;
+            <li class="link @(sel ? "selected" : "")">
+                <a href="@Model.SlideUrl(i)#canvas" title="Slide @(i + 1): @node.Data.Title" @(sel ? "aria-current=true" : "")>
+                    <span class="link-parol" aria-hidden="true"></span>
+                    <span class="link-thumb"><partial name="_Slide" model="node.Data" /></span>
+                    <span class="link-no num">@(i + 1)</span>
+                    <span class="link-title">@node.Data.Title</span>
+                </a>
+            </li>
+        }
+    </ol>
+    <p class="chain-hint muted">
+        <span class="num">Head</span> → @string.Join(" ⇄ ", Model.Nodes.Select((n, i) => (i + 1).ToString())) ← <span class="num">Tail</span>
+        · <span class="num">Count = @Model.Count</span>
+    </p>
+</div>
