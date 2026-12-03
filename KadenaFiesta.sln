@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{F067296A-A5AE-4AEC-BFF9-5B75E07FC89D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KadenaFiesta", "src\KadenaFiesta\KadenaFiesta.csproj", "{094E6CDF-1707-4375-A95E-A71260AF1A03}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{BF4112BC-C545-479A-A85F-F46A1CDBBE33}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KadenaFiesta.Tests", "tests\KadenaFiesta.Tests\KadenaFiesta.Tests.csproj", "{99E516D0-8121-4A16-93AC-18147C8AD4C7}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{094E6CDF-1707-4375-A95E-A71260AF1A03}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{094E6CDF-1707-4375-A95E-A71260AF1A03}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{094E6CDF-1707-4375-A95E-A71260AF1A03}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{094E6CDF-1707-4375-A95E-A71260AF1A03}.Release|Any CPU.Build.0 = Release|Any CPU
+		{99E516D0-8121-4A16-93AC-18147C8AD4C7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{99E516D0-8121-4A16-93AC-18147C8AD4C7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{99E516D0-8121-4A16-93AC-18147C8AD4C7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{99E516D0-8121-4A16-93AC-18147C8AD4C7}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{094E6CDF-1707-4375-A95E-A71260AF1A03} = {F067296A-A5AE-4AEC-BFF9-5B75E07FC89D}
+		{99E516D0-8121-4A16-93AC-18147C8AD4C7} = {BF4112BC-C545-479A-A85F-F46A1CDBBE33}
+	EndGlobalSection
+EndGlobal
