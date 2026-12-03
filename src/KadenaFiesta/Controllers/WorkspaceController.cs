@@ -31,12 +31,6 @@ public sealed class HomeModel
     public Dictionary<int, TopicPhoto> CoverPhotos { get; init; } = new();
 }
 
-public sealed class CreditsModel
-{
-    public Topic[] Topics { get; init; } = Array.Empty<Topic>();
-    public TopicPhoto[] Photos { get; init; } = Array.Empty<TopicPhoto>();
-}
-
 public sealed class PresentModel
 {
     public required Topic Topic { get; init; }
@@ -143,13 +137,6 @@ public sealed class WorkspaceController : Controller
             Featured = _presentations.Topics.Where(t => sidebar.WithOriginal.Contains(t.Id)).ToArray(),
             CoverPhotos = _presentations.Photos.GroupBy(p => p.TopicId).ToDictionary(g => g.Key, g => g.First()),
         });
-    }
-
-    [HttpGet("credits")]
-    public IActionResult Credits()
-    {
-        ViewData["Sidebar"] = Sidebar(null);
-        return View(new CreditsModel { Topics = _presentations.Topics, Photos = _presentations.Photos });
     }
 
     [HttpGet("how-it-works")]
