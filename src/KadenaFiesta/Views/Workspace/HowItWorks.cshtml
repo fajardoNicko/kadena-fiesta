@@ -4,32 +4,44 @@
     var nodes = Model?.Slides.Nodes() ?? Array.Empty<SlideNode>();
 }
 <header class="page-head">
-    <p class="eyebrow">Behind the lantern chain</p>
-    <h1>How it works</h1>
-    <p class="page-lede">Every presentation in Kadena Fiesta is a doubly linked list. Each slide is a node that knows the slide before it and the slide after it, like parols tied on one string.</p>
+    <div class="headline-wrap"><p class="headline-tag">Sa likod ng kadena</p><h1 class="headline headline-xl">How it works</h1></div>
+    <p class="page-lede caption">Every presentation in Kadena Fiesta is a doubly linked list. Each slide is a node that knows the slide before it and the slide after it, like parols tied on one string.</p>
 </header>
 
-<figure class="chain-diagram" aria-label="Three slides linked in both directions">
-    <div class="node"><span class="parol" aria-hidden="true"></span><strong>Slide 1</strong><span>Head</span></div>
-    <div class="node-link" aria-hidden="true"><span>next →</span><span>← prev</span></div>
-    <div class="node"><span class="parol" aria-hidden="true"></span><strong>Slide 2</strong><span>Middle</span></div>
-    <div class="node-link" aria-hidden="true"><span>next →</span><span>← prev</span></div>
-    <div class="node"><span class="parol" aria-hidden="true"></span><strong>Slide 3</strong><span>Tail</span></div>
+<figure class="strip-diagram" aria-label="Three slides linked in both directions">
+    <div class="node node-1">
+        <span class="node-cap">Slide 1 · Head</span>
+        <span class="parol parol-lg" aria-hidden="true"></span>
+        <p class="node-balloon">prev: none<br />next: Slide 2</p>
+    </div>
+    <div class="node-link" aria-hidden="true"><span class="arrow arrow-next">next</span><span class="arrow arrow-prev">prev</span></div>
+    <div class="node node-2">
+        <span class="node-cap">Slide 2 · Middle</span>
+        <span class="parol parol-lg parol-red" aria-hidden="true"></span>
+        <p class="node-balloon">prev: Slide 1<br />next: Slide 3</p>
+    </div>
+    <div class="node-link" aria-hidden="true"><span class="arrow arrow-next">next</span><span class="arrow arrow-prev">prev</span></div>
+    <div class="node node-3">
+        <span class="node-cap">Slide 3 · Tail</span>
+        <span class="parol parol-lg" aria-hidden="true"></span>
+        <p class="node-balloon">prev: Slide 2<br />next: none</p>
+    </div>
+    <figcaption class="caption">The list keeps three things: the first node (Head), the last node (Tail) and the Count.</figcaption>
 </figure>
 
 <ol class="steps">
     <li>
-        <span class="step-no num">01</span>
+        <span class="burst burst-yellow step-no num" aria-hidden="true"><span>1</span></span>
         <h2><i data-lucide="link-2"></i> Linked both ways</h2>
         <p>Previous and Next simply follow the links. Adding or deleting a slide only re-ties the two neighbours, so nothing else has to shift.</p>
     </li>
     <li>
-        <span class="step-no num">02</span>
+        <span class="burst burst-red step-no num" aria-hidden="true"><span>2</span></span>
         <h2><i data-lucide="copy"></i> A true copy</h2>
         <p>A revised copy is built from brand-new nodes holding copies of the slides. Editing, deleting or reordering it can never change the Original.</p>
     </li>
     <li>
-        <span class="step-no num">03</span>
+        <span class="burst burst-blue step-no num" aria-hidden="true"><span>3</span></span>
         <h2><i data-lucide="database"></i> Saved in order</h2>
         <p>Saving writes each slide with its position and the ids of its neighbours, in one transaction. Loading follows those links to rebuild the chain.</p>
     </li>

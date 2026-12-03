@@ -33,17 +33,17 @@
 
         <nav class="deck-tabs" aria-label="Original or revised">
             <a href="/topic/@t.Id" class="deck-tab tab-original @(isOriginal ? "active" : "")" @(isOriginal ? "aria-current=page" : "")>
-                <i data-lucide="lock-keyhole"></i><span class="deck-tab-text"><span class="deck-tab-name">Original</span><span class="deck-tab-note">The admin’s deck</span></span>
+                <span class="deck-tab-icon" aria-hidden="true"><i data-lucide="lock-keyhole"></i></span><span class="deck-tab-text"><span class="deck-tab-kicker">Unang labas</span><span class="deck-tab-name">Original</span><span class="deck-tab-note">The admin’s deck</span></span>
             </a>
             <a href="/topic/@t.Id/revised" class="deck-tab tab-revised @(!isOriginal ? "active" : "")" @(!isOriginal ? "aria-current=page" : "")>
-                <i data-lucide="pen-line"></i><span class="deck-tab-text"><span class="deck-tab-name">Revised @if (w != null && w.Dirty) { <span class="dirty-dot" title="Unsaved changes"><span class="sr-only">(unsaved changes)</span></span> }</span><span class="deck-tab-note">Your own copy</span></span>
+                <span class="deck-tab-icon" aria-hidden="true"><i data-lucide="pen-line"></i></span><span class="deck-tab-text"><span class="deck-tab-kicker">Bagong bersyon</span><span class="deck-tab-name">Revised @if (w != null && w.Dirty) { <span class="dirty-dot" title="Unsaved changes"><span class="sr-only">(unsaved changes)</span></span> }</span><span class="deck-tab-note">Your own copy</span></span>
             </a>
         </nav>
 
         <div class="deck @(isOriginal ? "deck-original" : "deck-revised")" id="canvas">
             <header class="deck-head">
                 <div class="deck-label">
-                    <span class="deck-kind">@headLabel</span>
+                    <span class="deck-kind"><span class="deck-kind-tl">@(isOriginal ? "Unang labas" : "Bagong bersyon")</span> <span class="deck-kind-en">@headLabel</span></span>
                     <span class="deck-sub">@subLabel</span>
                 </div>
                 @if (Model.Count > 0)
@@ -58,21 +58,20 @@
             @if (isOriginal && !Model.HasOriginal)
             {
                 <div class="theatre theatre-empty">
-                    <div class="valance" aria-hidden="true"></div>
                     <div class="empty empty-stage">
-                        <span class="parol parol-unlit" aria-hidden="true"></span>
-                        <h3>The admin has not created the original yet</h3>
+                        <span class="burst burst-yellow empty-burst" aria-hidden="true"><span>Wala pa!</span></span>
+                        <h3 class="balloon">The admin has not created the original yet</h3>
                         @if (Model.CanEditOriginal)
                         {
-                            <p>You are signed in as admin. Start the Original with a title slide, then add the festival information slide by slide.</p>
+                            <p class="caption">You are signed in as admin. Start the Original with a title slide, then add the festival information slide by slide.</p>
                             <form method="post" action="/topic/@t.Id/original/create" asp-antiforgery="true">
                                 <button class="btn btn-primary" type="submit" data-busy-text="Creating…"><i data-lucide="file-plus-2"></i> Create the Original</button>
                             </form>
                         }
                         else
                         {
-                            <p>Once the admin enters the festival information for @t.Name, the Original slides will appear here and you can make a revised copy.</p>
-                            <a class="btn btn-quiet-dark" href="/"><i data-lucide="list-tree"></i> Pick a festival with a deck</a>
+                            <p class="caption">Once the admin enters the festival information for @t.Name, the Original slides will appear here and you can make a revised copy.</p>
+                            <a class="btn btn-quiet" href="/"><i data-lucide="list-tree"></i> Pick a festival with a deck</a>
                         }
                     </div>
                 </div>
@@ -80,22 +79,22 @@
             else if (!isOriginal && Model.Mode == DeckModes.Revised && w == null)
             {
                 <div class="theatre theatre-empty">
-                    <div class="valance" aria-hidden="true"></div>
                     <div class="empty empty-stage">
-                        <span class="parol parol-unlit" aria-hidden="true"></span>
                         @if (Model.HasOriginal)
                         {
-                            <h3>Make your own revised copy</h3>
-                            <p>Your copy is completely separate from the Original, so nothing you change here can affect it.</p>
+                            <span class="burst burst-yellow empty-burst" aria-hidden="true"><span>Bago!</span></span>
+                            <h3 class="balloon">Make your own revised copy</h3>
+                            <p class="caption">Your copy is completely separate from the Original, so nothing you change here can affect it.</p>
                             <form method="post" action="/topic/@t.Id/revised/start" asp-antiforgery="true">
                                 <button class="btn btn-primary" type="submit" data-busy-text="Copying…"><i data-lucide="copy-plus"></i> Create revised copy</button>
                             </form>
                         }
                         else
                         {
-                            <h3>The admin has not created the original yet</h3>
-                            <p>A revised copy starts from the Original, so this topic has to wait for the admin.</p>
-                            <a class="btn btn-quiet-dark" href="/"><i data-lucide="list-tree"></i> Pick a festival with a deck</a>
+                            <span class="burst burst-yellow empty-burst" aria-hidden="true"><span>Wala pa!</span></span>
+                            <h3 class="balloon">The admin has not created the original yet</h3>
+                            <p class="caption">A revised copy starts from the Original, so this topic has to wait for the admin.</p>
+                            <a class="btn btn-quiet" href="/"><i data-lucide="list-tree"></i> Pick a festival with a deck</a>
                         }
                     </div>
                 </div>
@@ -103,24 +102,21 @@
             else if (Model.Count == 0)
             {
                 <div class="theatre theatre-empty">
-                    <div class="valance" aria-hidden="true"></div>
                     <div class="empty empty-stage">
-                        <span class="parol parol-unlit" aria-hidden="true"></span>
-                        <h3>This chain has no slides</h3>
-                        <p>@(Model.Editable ? "Add the first slide with the form below." : "There is nothing to show yet.")</p>
+                        <span class="burst burst-yellow empty-burst" aria-hidden="true"><span>Ubos!</span></span>
+                        <h3 class="balloon">This chain has no slides</h3>
+                        <p class="caption">@(Model.Editable ? "Add the first slide with the form below." : "There is nothing to show yet.")</p>
                     </div>
                 </div>
             }
             else
             {
                 <div class="theatre">
-                    <div class="valance" aria-hidden="true"></div>
                     <div class="stage">
                         <a class="stage-nav @(prevUrl == null ? "disabled" : "")" href="@(prevUrl ?? "#")" aria-label="Previous slide" data-key-prev><i data-lucide="chevron-left"></i></a>
                         <div class="canvas"><partial name="_Slide" model="Model.Current" /></div>
                         <a class="stage-nav @(nextUrl == null ? "disabled" : "")" href="@(nextUrl ?? "#")" aria-label="Next slide" data-key-next><i data-lucide="chevron-right"></i></a>
                     </div>
-                    <div class="floor" aria-hidden="true"></div>
                 </div>
                 <partial name="_Filmstrip" model="Model" />
             }
@@ -229,14 +225,14 @@
         {
             <section class="versions">
                 <div class="versions-head">
-                    <h2><i data-lucide="history"></i> Saved versions</h2>
+                    <div class="headline-wrap"><p class="headline-tag">Mga nakaraang labas</p><h2 class="headline headline-sm">Saved versions</h2></div>
                     <span class="tag num">@Model.Versions.Length saved</span>
                 </div>
                 @if (Model.Versions.Length == 0)
                 {
                     <div class="empty-inline">
-                        <span class="parol parol-small" aria-hidden="true"></span>
-                        <p>No saved revisions yet for this topic. Each Save creates a new numbered version with its own timestamp.</p>
+                        <span class="burst burst-yellow burst-sm" aria-hidden="true"><span>0</span></span>
+                        <p class="balloon balloon-left">No saved revisions yet for this topic. Each Save creates a new numbered version with its own timestamp.</p>
                     </div>
                 }
                 else

@@ -5,15 +5,14 @@
 }
 <div class="auth">
     <aside class="auth-art" aria-hidden="true">
-        <div class="valance"></div>
         <div class="auth-chain">
-            <span class="parol"></span><span class="parol"></span><span class="parol"></span>
+            <span class="parol parol-lg"></span><span class="parol parol-lg parol-red"></span><span class="parol parol-lg"></span>
         </div>
-        <p class="auth-quote">Kadena: a chain. Every slide tied to the next, like parols on one string.</p>
+        <p class="auth-balloon">@(register ? "Sali ka na! Make your own copy of every deck." : "Tuloy po kayo! Sign in and keep revising.")</p>
+        <p class="auth-quote caption">Kadena: a chain. Every slide tied to the next, like parols on one string.</p>
     </aside>
     <div class="auth-form">
-        <p class="eyebrow">Kadena Fiesta · @(register ? "New account" : "Welcome back")</p>
-        <h1>@(register ? "Create an account" : "Sign in")</h1>
+        <div class="headline-wrap"><p class="headline-tag">@(register ? "New account" : "Welcome back")</p><h1 class="headline">@(register ? "Create an account" : "Sign in")</h1></div>
         <p class="muted">@(register ? "Accounts let you keep your own revised presentations. New accounts are regular users." : "Sign in to make revised copies, or as admin to author the Original presentations.")</p>
         @if (Model.Error is string err)
         {
