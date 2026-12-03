@@ -57,7 +57,17 @@
                 <div class="empty deck-empty">
                     <i data-lucide="presentation"></i>
                     <h3>The admin has not created the original yet</h3>
-                    <p>Once the admin enters the festival information for @t.Name, the Original slides will appear here and you can make a revised copy.</p>
+                    @if (Model.CanEditOriginal)
+                    {
+                        <p>You are signed in as admin. Start the Original with a title slide, then add the festival information slide by slide.</p>
+                        <form method="post" action="/topic/@t.Id/original/create" asp-antiforgery="true">
+                            <button class="btn btn-primary" type="submit" data-busy-text="Creating…"><i data-lucide="file-plus-2"></i> Create the Original</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <p>Once the admin enters the festival information for @t.Name, the Original slides will appear here and you can make a revised copy.</p>
+                    }
                 </div>
             }
             else if (!isOriginal && Model.Mode == DeckModes.Revised && w == null)

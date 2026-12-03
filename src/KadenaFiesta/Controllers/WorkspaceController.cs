@@ -56,7 +56,7 @@ public sealed class DeckModel
     public bool HasOriginal => Original != null;
     public SlideNode? CurrentNode => Count > 0 ? Nodes[Selected] : null;
     public Slide? Current => CurrentNode?.Data;
-    public bool Editable => Mode == DeckModes.Revised && Workspace != null;
+    public bool Editable => Mode == DeckModes.Revised ? Workspace != null : Mode == DeckModes.Original && CanEditOriginal && HasOriginal;
     public string PageUrl => Mode switch
     {
         DeckModes.Revised => $"/topic/{Topic.Id}/revised",
