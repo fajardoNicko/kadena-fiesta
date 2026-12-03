@@ -4,7 +4,7 @@
 
 *Every slide, linked like a lantern chain.*
 
-Kadena Fiesta is the presentation builder of **Handaan Suite**, a family of four Noche Buena and Philippine-festivity apps. An admin authors an **Original** slide deck for each festival topic. Users make a **Revised** copy, change it freely and save it as numbered versions, and the Original never changes. Every deck is a hand-written **doubly linked list** of slides. "Kadena" is Filipino for chain.
+Kadena Fiesta is the presentation builder of **Handaan Suite**, a family of four Philippine festivity apps. An admin authors an **Original** slide deck for each festival topic. Users make a **Revised** copy, change it freely and save it as numbered versions, and the Original never changes. Every deck is a hand-written **doubly linked list** of slides. "Kadena" is Filipino for chain.
 
 ![Revised editor](docs/screenshots/03-revised-editor.png)
 
@@ -12,9 +12,9 @@ Kadena Fiesta is the presentation builder of **Handaan Suite**, a family of four
 
 | Frame | What it does |
 |---|---|
-| **A. Category and topic list** | The 8 categories and 42 festival topics from Appendix A (the same data Fiestack uses), shown as a collapsible sidebar and as category cards on the home page. A gold diamond marks topics that already have an Original deck. |
-| **B. ORIGINAL** (Pine header) | Read-only for users, with Previous/Next buttons, ←/→ keys and a "Slide 3 of 7" counter. An **admin** can create the Original, then add slides at the start, after the selected slide or at the end, and edit, delete or move them left and right. Each admin change is saved right away. Topics without an Original show "The admin has not created the original yet". |
-| **C. REVISED** (Cranberry header) | **Create revised copy** deep-copies the Original. Users can add slides (start, after the selected slide, end), edit, delete, move left/right, go Previous/Next, **Save revision** (each save is a new `Revised vN` with a timestamp), **Reset to Original**, **Undo/Redo**, **Import from Fiestack**, close the copy, and list or reopen earlier versions. |
+| **A. Category and topic list** | The 8 categories and 42 festival topics from Appendix A (the same data Fiestack uses), shown as a collapsible festival index in the workspace and as a tabbed category index on the home page. An ochre diamond marks topics that already have an Original deck. |
+| **B. ORIGINAL** (indigo header) | Read-only for users, with Previous/Next buttons, ←/→ keys and a "Slide 3 of 7" counter. An **admin** can create the Original, then add slides at the start, after the selected slide or at the end, and edit, delete or move them left and right. Each admin change is saved right away. Topics without an Original show "The admin has not created the original yet". |
+| **C. REVISED** (T'nalak red header) | **Create revised copy** deep-copies the Original. Users can add slides (start, after the selected slide, end), edit, delete, move left/right, go Previous/Next, **Save revision** (each save is a new `Revised vN` with a timestamp), **Reset to Original**, **Undo/Redo**, **Import from Fiestack**, close the copy, and list or reopen earlier versions. |
 | **D. Presentation workspace** | A 16:9 slide canvas with three layouts (title, bullets, picture and text) and optional picture uploads. A lantern-chain filmstrip shows parol-capped thumbnails tied on one string, with the selected slide highlighted. The workspace also has Original/Revised tabs and labels, and a full-screen **Present** mode. |
 | **Accounts** | Sign in, USER self-registration and a My revisions page. Seeded `admin` (ADMIN) and `user` (USER). Roles are checked in the controller (`[Authorize(Roles = "ADMIN")]`) and again in the service (`RoleException`). |
 | **How it works** | A small page that explains the linked list. A collapsible table shows a real Original chain with position, slide id and prev/next ids. |
@@ -56,7 +56,7 @@ See [docs/DATA_STRUCTURE.md](docs/DATA_STRUCTURE.md) for every operation, its co
 - C# / .NET 8, ASP.NET Core MVC with Razor views, plain CSS and JavaScript (no Bootstrap, no jQuery)
 - SQLite through `Microsoft.Data.Sqlite` 8.0.11 with parameterized SQL, `PRAGMA foreign_keys = ON` and transactions
 - `BCrypt.Net-Next` 4.0.3 for password hashing, cookie authentication with roles, and antiforgery on every POST
-- Handaan design system (`wwwroot/css/handaan.css`), Fraunces and Manrope fonts, Lucide icons
+- Heritage weave design system in `wwwroot/css/kadena.css` (abaca, indigo, T'nalak red and ochre; woven bands, banig texture and a theatre stage drawn in CSS/SVG), Playfair Display and Public Sans fonts, Lucide icons
 - xUnit tests
 
 ## Run it
@@ -95,7 +95,7 @@ src/KadenaFiesta/
   Services/          PresentationService (+ OriginalAuthoring), RevisionEditor + WorkspaceStore, UserAccounts, FiestackImporter
   Controllers/       Workspace (frames A-D, present), Original (admin), Account
   Views/             Workspace/*, Account/Form, Shared/_Layout, _Sidebar, _Slide, _Filmstrip, _SlideForms
-  wwwroot/           css/handaan.css, css/kadena.css, js/site.js, js/present.js, img/logo.svg
+  wwwroot/           css/kadena.css, js/site.js, js/present.js, img/logo.svg
 tests/KadenaFiesta.Tests/
 docs/                DATA_STRUCTURE.md, ERD.md, TESTING.md, screenshots/
 ```
@@ -121,4 +121,7 @@ docs/                DATA_STRUCTURE.md, ERD.md, TESTING.md, screenshots/
 | ![Revised editor](docs/screenshots/03-revised-editor.png) Revised editor | ![Present](docs/screenshots/04-present-mode.png) Present mode |
 | ![Admin](docs/screenshots/05-admin-original.png) Admin editing the Original | ![Empty](docs/screenshots/06-no-original-yet.png) Topic without an Original |
 | ![How it works](docs/screenshots/07-how-it-works.png) How it works | ![My revisions](docs/screenshots/08-my-revisions.png) My revisions |
-| ![Mobile](docs/screenshots/09-mobile-original.png) Phone width | ![Sign in](docs/screenshots/10-sign-in.png) Sign in |
+| ![Mobile](docs/screenshots/09-mobile-original.png) Phone width, Original | ![Sign in](docs/screenshots/10-sign-in.png) Sign in |
+| ![Mobile editor](docs/screenshots/11-mobile-revised.png) Phone width, Revised editor | ![Mobile home](docs/screenshots/12-mobile-home.png) Phone width, home |
+| ![Not found](docs/screenshots/13-not-found.png) Not found page | ![Copy menu](docs/screenshots/14-revised-menu.png) Reset and Close in the copy menu |
+| ![No revisions](docs/screenshots/15-no-revisions.png) My revisions, empty | ![Create Original](docs/screenshots/16-admin-create-original.png) Admin view of a topic without an Original |

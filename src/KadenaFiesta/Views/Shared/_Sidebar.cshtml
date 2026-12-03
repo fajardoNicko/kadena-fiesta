@@ -1,19 +1,21 @@
 @model SidebarModel
 <details class="topic-browser" open data-sidebar>
-    <summary><i data-lucide="list-tree"></i> Categories &amp; topics</summary>
+    <summary><i data-lucide="list-tree"></i><span>Festival index</span><i data-lucide="chevron-down" class="summary-chev"></i></summary>
     <nav class="topic-nav" aria-label="Festival categories and topics">
-        @foreach (var c in Model.Categories)
+        @for (int i = 0; i < Model.Categories.Length; i++)
         {
+            var c = Model.Categories[i];
             var topics = Model.Topics.Where(t => t.CategoryId == c.Id).ToArray();
             var open = Model.ActiveTopicId == null || topics.Any(t => t.Id == Model.ActiveTopicId);
-            <details class="cat-group" @(open ? "open" : "")>
-                <summary><i data-lucide="@c.Icon"></i><span>@c.Name</span><span class="cat-count num">@topics.Length</span></summary>
+            <details class="cat-group tone-@(i % 8)" @(open ? "open" : "")>
+                <summary><span class="cat-mark" aria-hidden="true"><i data-lucide="@c.Icon"></i></span><span class="cat-label">@c.Name</span><span class="cat-count num">@topics.Length</span></summary>
                 <ul>
                     @foreach (var t in topics)
                     {
                         var has = Model.WithOriginal.Contains(t.Id);
+                        var active = t.Id == Model.ActiveTopicId;
                         <li>
-                            <a href="/topic/@t.Id" class="@(t.Id == Model.ActiveTopicId ? "active" : "")" @(t.Id == Model.ActiveTopicId ? "aria-current=page" : "")>
+                            <a href="/topic/@t.Id" class="@(active ? "active" : "")" @(active ? "aria-current=page" : "")>
                                 <span class="topic-dot @(has ? "on" : "")" aria-hidden="true"></span>
                                 <span class="topic-name">@t.Name</span>
                                 @if (!has) { <span class="sr-only">(no original yet)</span> }

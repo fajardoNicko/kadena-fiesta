@@ -1,4 +1,4 @@
-# Kadena Fiesta — testing results (2026-12-03)
+# Kadena Fiesta: testing results (2026-12-03)
 
 ## Automated tests (`dotnet test`)
 

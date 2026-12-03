@@ -3,21 +3,43 @@
     ViewData["Title"] = "How it works";
     var nodes = Model?.Slides.Nodes() ?? Array.Empty<SlideNode>();
 }
-<div class="page-head">
+<header class="page-head">
     <p class="eyebrow">Behind the lantern chain</p>
     <h1>How it works</h1>
-    <p>Every presentation in Kadena Fiesta is a doubly linked list. Each slide is a node that knows the slide before it and the slide after it, like parols tied on one string.</p>
-</div>
-<div class="grid grid-3 mb-3">
-    <div class="card"><h3><i data-lucide="link-2"></i> Linked both ways</h3><p class="mb-0">Previous and Next simply follow the links. Adding or deleting a slide only re-ties the two neighbours, so nothing else has to shift.</p></div>
-    <div class="card"><h3><i data-lucide="copy"></i> A true copy</h3><p class="mb-0">A revised copy is built from brand-new nodes holding copies of the slides. Editing, deleting or reordering it can never change the Original.</p></div>
-    <div class="card"><h3><i data-lucide="database"></i> Saved in order</h3><p class="mb-0">Saving writes each slide with its position and the ids of its neighbours, in one transaction. Loading follows those links to rebuild the chain.</p></div>
-</div>
+    <p class="page-lede">Every presentation in Kadena Fiesta is a doubly linked list. Each slide is a node that knows the slide before it and the slide after it, like parols tied on one string.</p>
+</header>
+
+<figure class="chain-diagram" aria-label="Three slides linked in both directions">
+    <div class="node"><span class="parol" aria-hidden="true"></span><strong>Slide 1</strong><span>Head</span></div>
+    <div class="node-link" aria-hidden="true"><span>next →</span><span>← prev</span></div>
+    <div class="node"><span class="parol" aria-hidden="true"></span><strong>Slide 2</strong><span>Middle</span></div>
+    <div class="node-link" aria-hidden="true"><span>next →</span><span>← prev</span></div>
+    <div class="node"><span class="parol" aria-hidden="true"></span><strong>Slide 3</strong><span>Tail</span></div>
+</figure>
+
+<ol class="steps">
+    <li>
+        <span class="step-no num">01</span>
+        <h2><i data-lucide="link-2"></i> Linked both ways</h2>
+        <p>Previous and Next simply follow the links. Adding or deleting a slide only re-ties the two neighbours, so nothing else has to shift.</p>
+    </li>
+    <li>
+        <span class="step-no num">02</span>
+        <h2><i data-lucide="copy"></i> A true copy</h2>
+        <p>A revised copy is built from brand-new nodes holding copies of the slides. Editing, deleting or reordering it can never change the Original.</p>
+    </li>
+    <li>
+        <span class="step-no num">03</span>
+        <h2><i data-lucide="database"></i> Saved in order</h2>
+        <p>Saving writes each slide with its position and the ids of its neighbours, in one transaction. Loading follows those links to rebuild the chain.</p>
+    </li>
+</ol>
+
 @if (Model != null)
 {
-    <details class="card demo">
-        <summary><strong>See a real chain</strong> <span class="muted">— the Original of @Model.Slides.Head?.Data.Title, as stored</span></summary>
-        <div class="table-wrap mt-2">
+    <details class="demo">
+        <summary><span><strong>See a real chain</strong> <span class="muted">(the Original of @Model.Slides.Head?.Data.Title, as stored)</span></span><i data-lucide="chevron-down" class="summary-chev"></i></summary>
+        <div class="table-wrap">
             <table class="table">
                 <thead><tr><th class="num">Position</th><th>Slide</th><th class="num">Slide id</th><th class="num">Prev id</th><th class="num">Next id</th></tr></thead>
                 <tbody>
@@ -28,13 +50,13 @@
                             <td class="num">@(i + 1)@(n == Model.Slides.Head ? " · Head" : "")@(n == Model.Slides.Tail ? " · Tail" : "")</td>
                             <td>@n.Data.Title</td>
                             <td class="num">@n.Data.Id</td>
-                            <td class="num">@(n.Prev?.Data.Id.ToString() ?? "—")</td>
-                            <td class="num">@(n.Next?.Data.Id.ToString() ?? "—")</td>
+                            <td class="num">@(n.Prev?.Data.Id.ToString() ?? "none")</td>
+                            <td class="num">@(n.Next?.Data.Id.ToString() ?? "none")</td>
                         </tr>
                     }
                 </tbody>
             </table>
         </div>
-        <p class="muted mt-2 mb-0 num">Count = @Model.Slides.Count</p>
+        <p class="muted demo-count num">Count = @Model.Slides.Count</p>
     </details>
 }

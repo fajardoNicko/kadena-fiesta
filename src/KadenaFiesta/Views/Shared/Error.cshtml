@@ -9,9 +9,13 @@
         _ => "Something went wrong on our side. Please try again in a moment.",
     };
 }
-<div class="empty mt-4">
-    <i data-lucide="@(code == 404 ? "search-x" : code == 403 ? "lock-keyhole" : "triangle-alert")"></i>
-    <h1>@heading</h1>
-    <p>@message</p>
-    <a class="btn btn-primary" href="/"><i data-lucide="presentation"></i> Back to the topics</a>
+<div class="error-stage">
+    <div class="valance" aria-hidden="true"></div>
+    <div class="empty empty-stage">
+        <span class="error-code num">@code</span>
+        <span class="parol parol-unlit" aria-hidden="true"></span>
+        <h1>@heading</h1>
+        <p>@message</p>
+        <a class="btn btn-primary" href="/"><i data-lucide="presentation"></i> Back to the festivals</a>
+    </div>
 </div>

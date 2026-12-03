@@ -1,4 +1,4 @@
-# Kadena Fiesta — database (kadena_fiesta.db)
+# Kadena Fiesta: database (kadena_fiesta.db)
 
 ```mermaid
 erDiagram

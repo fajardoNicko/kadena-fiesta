@@ -205,7 +205,7 @@ public sealed class WorkspaceController : Controller
     public IActionResult Start(int id) => Run(id, () =>
     {
         var w = _editor.StartFromOriginal(User.ToActor()!, id);
-        TempData["Success"] = $"Revised copy ready: {w.Slides.Count} slides copied from the Original. Edit away — the Original stays untouched.";
+        TempData["Success"] = $"Revised copy ready: {w.Slides.Count} slides copied from the Original. Edit away: the Original stays untouched.";
         return 0;
     });
 
