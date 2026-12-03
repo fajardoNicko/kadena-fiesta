@@ -19,6 +19,14 @@ public sealed class TestDb : IDisposable
 
     public PresentationService NewService() => new(Db, () => Now);
 
+    public void RemoveOriginal(string topicName)
+    {
+        using var conn = Db.Open();
+        KadenaDb.Exec(conn, null,
+            "DELETE FROM presentations WHERE version_type = 'ORIGINAL' AND topic_id = (SELECT topic_id FROM topics WHERE name = $n)",
+            ("$n", topicName));
+    }
+
     public Actor ActorFor(string username)
     {
         var u = new UserAccounts(Db).Find(username)!;
@@ -75,7 +83,13 @@ public sealed class PersistenceTests : IDisposable
             ListAssert.Integrity(deck.Slides);
             Assert.Equal(SlideLayouts.Title, deck.Slides.Head!.Data.Layout);
         }
-        Assert.Null(svc.GetOriginal(svc.Topics.Single(t => t.Name == "Moriones").Id));
+        foreach (var topic in svc.Topics)
+        {
+            var deck = svc.GetOriginal(topic.Id);
+            Assert.NotNull(deck);
+            Assert.Equal(SlideLayouts.Title, deck!.Slides.Head!.Data.Layout);
+            ListAssert.Integrity(deck.Slides);
+        }
     }
 
     [Fact]
@@ -170,6 +184,7 @@ public sealed class PersistenceTests : IDisposable
     [Fact]
     public void Empty_or_invalid_decks_are_rejected()
     {
+        _t.RemoveOriginal("Moriones");
         var svc = _t.NewService();
         var user = _t.ActorFor("user");
         var topic = svc.Topics.Single(t => t.Name == "Sinulog");

@@ -58,6 +58,11 @@ public sealed class KadenaDb
             long adminId = Scalar<long>(conn, tx, "SELECT user_id FROM users WHERE role = 'ADMIN' ORDER BY user_id LIMIT 1");
             Seed.Run(conn, tx, adminId, now);
         }
+        else
+        {
+            long adminId = Scalar<long>(conn, tx, "SELECT user_id FROM users WHERE role = 'ADMIN' ORDER BY user_id LIMIT 1");
+            Seed.EnsureOriginals(conn, tx, adminId, now);
+        }
         tx.Commit();
     }
 

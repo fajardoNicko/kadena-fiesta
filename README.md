@@ -82,7 +82,7 @@ You can change both accounts with `Admin:Username`, `Admin:DefaultPassword`, `De
 dotnet test
 ```
 
-56 xUnit tests cover traversal, insertion and deletion at every position, pointer integrity, deep-copy independence, the Original staying unchanged, persistence across restarts, role enforcement, undo/redo and the Fiestack importer. An HTTP smoke script also ran 57 checks against the running app. See [docs/TESTING.md](docs/TESTING.md).
+61 xUnit tests cover traversal, insertion and deletion at every position, pointer integrity, deep-copy independence, the Original staying unchanged, persistence across restarts, role enforcement, undo/redo and the Fiestack importer. An HTTP smoke script also ran 57 checks against the running app. See [docs/TESTING.md](docs/TESTING.md).
 
 ## Project structure
 
@@ -102,7 +102,7 @@ docs/                DATA_STRUCTURE.md, ERD.md, TESTING.md, screenshots/
 
 ## Assumptions
 - Topics are the 42 Appendix A festivals with their category, region, location and "when" text copied exactly. A `month` column holds the month from A.3, and `Movable` is used for Moriones, Hinugyaw and the three Islamic observances.
-- Four topics (Giant Lantern Festival, Simbang Gabi, Sinulog, Pahiyas) come with a 3–4 slide Original that uses only conservative, widely documented facts. These decks carry the note "Content pending verification (NCCA/TPB)". The other topics start without an Original.
+- Every one of the 42 topics comes with an Original deck. Four (Giant Lantern Festival, Simbang Gabi, Sinulog, Pahiyas) are hand-written. The other 38 are built from the Fiestack summary data (history, highlights and reason for celebrating) and kept as static data in `Data/OriginalDecks.cs`, so Kadena does not depend on Fiestack at run time. All decks carry the note "Content pending verification (NCCA/TPB)" and end with a Sources slide. An existing database is upgraded at start-up: any topic without an Original gets one, and existing Originals and revised versions are never touched.
 - A topic has at most one Original (`version_type = ORIGINAL`, `version_no = 1`). Admin edits replace its slides in place. The Original is not locked after the admin enters it, so the admin can keep refining it. Existing revised copies and saved versions are never affected.
 - A topic may have many revised versions per user (Appendix B leaves this open). Versions are numbered per user and topic, and earlier versions are never overwritten. Saving a version you reopened creates the next number, and `based_on_presentation_id` records where it came from.
 - The unsaved working copy lives in server memory, keyed by user and topic. It survives sign-out but not an app restart, and saved versions are what persist. Undo/Redo history belongs to the working copy and is not saved.
