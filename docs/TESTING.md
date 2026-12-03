@@ -2,7 +2,7 @@
 
 ## Automated tests (`dotnet test`)
 
-**56 passed, 0 failed.** Persistence, editor and role tests each use a fresh temporary SQLite file. A "restart" means building a new `PresentationService` over the same file.
+**61 passed, 0 failed.** Persistence, editor and role tests each use a fresh temporary SQLite file. A "restart" means building a new `PresentationService` over the same file.
 
 | Class | Tests | Covers |
 |---|---|---|
@@ -47,7 +47,7 @@ FiestackImporterTests: Imports_summary_from_fiestack_festivals_table, Matches_na
 `smoke_kadena.py` ran against the running app on a fresh database (phase 1). The app was then stopped and started again on the same database file (phase 2). **57 checks passed (50 + 7).**
 
 Phase 1:
-- The home page shows 8 categories, 42 topics and 4 Original decks.
+- The home page shows 8 categories, 42 topics and 42 Original decks, each built from the Fiestack summary data and pending verification.
 - The Original viewer shows "Slide 1 of 4", is read-only and carries the verification note. The filmstrip order is correct, `?s=` navigation works, Previous/Next point to the neighbours, and an out-of-range position clamps to the tail.
 - No linked-list internals appear on the workspace. The How it works page shows the chain inside a details element.
 - Present mode renders the traversed slides.
@@ -59,7 +59,7 @@ Phase 1:
 - Save creates Revised v1 and then v2, with the versions listed. Reset to Original works. The saved-version viewer and the My revisions page work.
 - A USER posting to the admin Original editor gets the 403 page, and the Original stays intact.
 - Self-registration works, a duplicate username is rejected, and another user gets 403 on my saved version.
-- Admin: create an Original for Moriones; add, edit, move and delete its slides; edit an existing Original. The edit is visible to users, and the saved revision is unaffected.
+- Admin: create an Original for a topic whose Original was removed (every topic ships with one); add, edit, move and delete its slides; edit an existing Original. The edit is visible to users, and the saved revision is unaffected.
 
 Phase 2 (after restart):
 - Revised v1 and v2 persisted, and the unsaved working copy is gone.

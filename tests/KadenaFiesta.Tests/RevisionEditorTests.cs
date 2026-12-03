@@ -14,6 +14,7 @@ public sealed class RevisionEditorTests : IDisposable
 
     public RevisionEditorTests()
     {
+        _t.RemoveOriginal("Moriones");
         _svc = _t.NewService();
         _editor = new RevisionEditor(_svc, new WorkspaceStore());
         _user = _t.ActorFor("user");

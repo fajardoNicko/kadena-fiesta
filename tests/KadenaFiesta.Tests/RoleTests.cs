@@ -13,6 +13,7 @@ public sealed class RoleTests : IDisposable
     [Fact]
     public void User_role_cannot_modify_the_original_at_service_level()
     {
+        _t.RemoveOriginal("Moriones");
         var svc = _t.NewService();
         var user = _t.ActorFor("user");
         var sinulog = svc.Topics.Single(t => t.Name == "Sinulog");
@@ -35,6 +36,7 @@ public sealed class RoleTests : IDisposable
     [Fact]
     public void Admin_authors_an_original_and_it_persists_after_restart()
     {
+        _t.RemoveOriginal("Moriones");
         var svc = _t.NewService();
         var admin = _t.ActorFor("admin");
         var moriones = svc.Topics.Single(t => t.Name == "Moriones");
@@ -79,6 +81,7 @@ public sealed class RoleTests : IDisposable
     [Fact]
     public void Original_must_keep_at_least_one_slide()
     {
+        _t.RemoveOriginal("Kadayawan");
         var svc = _t.NewService();
         var admin = _t.ActorFor("admin");
         var topic = svc.Topics.Single(t => t.Name == "Kadayawan");
