@@ -101,6 +101,8 @@ docs/                DATA_STRUCTURE.md, ERD.md, TESTING.md, screenshots/
 ```
 
 ## Assumptions
+
+**Design note:** the guideline suggests one shared "Pasko sa Gabi" palette and font pair for all four apps. At the client's request, each Handaan Suite app now has its own visual identity instead (Fiestack: fiesta street poster, Kadena Fiesta: komiks and teatro poster, Bodega Buena and Pila Buena: sari-sari and palengke signage). The required data structures, features and database rules are unchanged.
 - Topics are the 42 Appendix A festivals with their category, region, location and "when" text copied exactly. A `month` column holds the month from A.3, and `Movable` is used for Moriones, Hinugyaw and the three Islamic observances.
 - Every one of the 42 topics comes with an Original deck. Four (Giant Lantern Festival, Simbang Gabi, Sinulog, Pahiyas) are hand-written. The other 38 are built from the Fiestack summary data (history, highlights and reason for celebrating) and kept as static data in `Data/OriginalDecks.cs`, so Kadena does not depend on Fiestack at run time. All decks carry the note "Content pending verification (NCCA/TPB)" and end with a Sources slide. An existing database is upgraded at start-up: any topic without an Original gets one, and existing Originals and revised versions are never touched.
 - A topic has at most one Original (`version_type = ORIGINAL`, `version_no = 1`). Admin edits replace its slides in place. The Original is not locked after the admin enters it, so the admin can keep refining it. Existing revised copies and saved versions are never affected.
