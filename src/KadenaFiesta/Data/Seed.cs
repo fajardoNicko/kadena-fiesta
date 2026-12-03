@@ -118,8 +118,17 @@ public static class Seed
                 ("$o", i + 1), ("$t", now));
         }
 
-        foreach (var (topic, slides) in Originals)
+        EnsureOriginals(conn, tx, adminId, now);
+    }
+
+    public static int EnsureOriginals(SqliteConnection conn, SqliteTransaction tx, long adminId, string now)
+    {
+        int added = 0;
+        foreach (var (topic, slides) in Originals.Concat(OriginalDecks.All))
         {
+            long topicId = KadenaDb.Scalar<long>(conn, tx, "SELECT topic_id FROM topics WHERE name = $n", ("$n", topic));
+            if (topicId == 0) continue;
+            if (KadenaDb.Scalar<long>(conn, tx, "SELECT COUNT(*) FROM presentations WHERE topic_id = $t AND version_type = 'ORIGINAL'", ("$t", topicId)) > 0) continue;
             var list = new SlideList();
             foreach (var (layout, title, body) in slides) list.AddLast(new Slide { Layout = layout, Title = title, BodyText = body });
             long presentationId = KadenaDb.Scalar<long>(conn, tx,
@@ -127,8 +136,10 @@ public static class Seed
                 INSERT INTO presentations (topic_id, version_type, version_no, title, saved_by, saved_at, based_on_presentation_id, source_note, created_at, updated_at)
                 VALUES ($t, 'ORIGINAL', 1, $title, $u, $now, NULL, $note, $now, $now); SELECT last_insert_rowid();
                 """,
-                ("$t", topicIds[topic]), ("$title", slides[0].Title), ("$u", adminId), ("$now", now), ("$note", PendingVerification));
+                ("$t", topicId), ("$title", slides[0].Title), ("$u", adminId), ("$now", now), ("$note", PendingVerification));
             SlideStore.Write(conn, tx, presentationId, list, now);
+            added++;
         }
+        return added;
     }
 }
