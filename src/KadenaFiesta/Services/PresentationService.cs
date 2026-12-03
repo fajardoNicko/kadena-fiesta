@@ -32,6 +32,7 @@ public sealed partial class PresentationService
     public const int MaxSlides = 60;
     public const int MaxTitle = 120;
     public const int MaxBody = 2000;
+    public const int MaxCredit = 300;
 
     private readonly KadenaDb _db;
     private readonly Func<DateTime> _clock;
@@ -39,6 +40,7 @@ public sealed partial class PresentationService
     private Category[] _categories = Array.Empty<Category>();
     private Topic[] _topics = Array.Empty<Topic>();
     private readonly Dictionary<int, Deck> _originals = new();
+    private TopicPhoto[] _photos = Array.Empty<TopicPhoto>();
 
     public PresentationService(KadenaDb db, Func<DateTime>? clock = null)
     {
@@ -57,6 +59,10 @@ public sealed partial class PresentationService
         foreach (var t in _topics) if (t.Id == id) return t;
         return null;
     }
+
+    public TopicPhoto[] Photos => _photos;
+
+    public TopicPhoto[] PhotosFor(int topicId) => _photos.Where(p => p.TopicId == topicId).ToArray();
 
     public Topic[] TopicsIn(int categoryId) => _topics.Where(t => t.CategoryId == categoryId).ToArray();
 
@@ -85,12 +91,28 @@ public sealed partial class PresentationService
                         Location = r.GetString(4), Region = r.GetString(5), Month = r.GetString(6), DateText = r.GetString(7),
                     });
 
+            var photos = new List<TopicPhoto>();
+            using (var cmd = KadenaDb.Command(conn, null,
+                """
+                SELECT p.topic_id, p.position, p.file_path, p.author, p.license, p.license_url, p.file_page, p.caption
+                FROM topic_photos p JOIN topics t ON t.topic_id = p.topic_id JOIN categories c ON c.category_id = t.category_id
+                ORDER BY c.sort_order, t.sort_order, p.position
+                """))
+            using (var r = cmd.ExecuteReader())
+                while (r.Read())
+                    photos.Add(new TopicPhoto
+                    {
+                        TopicId = r.GetInt32(0), Position = r.GetInt32(1), Path = r.GetString(2), Author = r.GetString(3), License = r.GetString(4),
+                        LicenseUrl = r.GetString(5), FilePage = r.GetString(6), Caption = r.GetString(7),
+                    });
+
             _originals.Clear();
             foreach (var info in QueryInfos(conn, null, "p.version_type = 'ORIGINAL'"))
                 _originals[info.TopicId] = new Deck { Info = info, Slides = SlideStore.Read(conn, null, info.Id) };
 
             _categories = cats.ToArray();
             _topics = topics.ToArray();
+            _photos = photos.ToArray();
         }
     }
 
@@ -176,6 +198,7 @@ public sealed partial class PresentationService
         if (string.IsNullOrWhiteSpace(s.Title)) throw new KadenaException("Every slide needs a title.");
         if (s.Title.Trim().Length > MaxTitle) throw new KadenaException($"Slide titles can be at most {MaxTitle} characters.");
         if ((s.BodyText ?? "").Length > MaxBody) throw new KadenaException($"Slide text can be at most {MaxBody} characters.");
+        if ((s.ImageCredit ?? "").Length > MaxCredit) throw new KadenaException($"Picture credits can be at most {MaxCredit} characters.");
         if (Array.IndexOf(SlideLayouts.All, s.Layout) < 0) throw new KadenaException("Please choose a valid slide layout.");
         if (!string.IsNullOrEmpty(s.ImagePath) && !s.ImagePath.StartsWith("/uploads/", StringComparison.Ordinal) && !s.ImagePath.StartsWith("/img/", StringComparison.Ordinal))
             throw new KadenaException("Slide pictures must be uploaded through Kadena Fiesta.");

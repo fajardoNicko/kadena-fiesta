@@ -84,6 +84,7 @@ public sealed class SlideList
         node.Data.Title = newData.Title;
         node.Data.BodyText = newData.BodyText;
         node.Data.ImagePath = newData.ImagePath;
+        node.Data.ImageCredit = newData.ImageCredit;
         node.Data.Layout = newData.Layout;
     }
 

@@ -23,6 +23,7 @@ public sealed class Slide
     public string Title { get; set; } = "";
     public string BodyText { get; set; } = "";
     public string? ImagePath { get; set; }
+    public string? ImageCredit { get; set; }
     public string Layout { get; set; } = SlideLayouts.Bullets;
 
     public Slide Clone() => new()
@@ -31,6 +32,7 @@ public sealed class Slide
         Title = Title,
         BodyText = BodyText,
         ImagePath = ImagePath,
+        ImageCredit = ImageCredit,
         Layout = Layout,
     };
 
@@ -48,7 +50,7 @@ public sealed class Slide
     }
 
     public bool SameContentAs(Slide other) =>
-        Title == other.Title && BodyText == other.BodyText && ImagePath == other.ImagePath && Layout == other.Layout;
+        Title == other.Title && BodyText == other.BodyText && ImagePath == other.ImagePath && ImageCredit == other.ImageCredit && Layout == other.Layout;
 }
 
 public sealed class Category
@@ -69,6 +71,19 @@ public sealed class Topic
     public string Region { get; init; } = "";
     public string Month { get; init; } = "";
     public string DateText { get; init; } = "";
+}
+
+public sealed class TopicPhoto
+{
+    public int TopicId { get; init; }
+    public int Position { get; init; }
+    public string Path { get; init; } = "";
+    public string Author { get; init; } = "";
+    public string License { get; init; } = "";
+    public string LicenseUrl { get; init; } = "";
+    public string FilePage { get; init; } = "";
+    public string Caption { get; init; } = "";
+    public string Credit => $"Photo: {Author}, {License} via Wikimedia Commons";
 }
 
 public static class VersionTypes

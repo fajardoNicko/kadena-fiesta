@@ -16,11 +16,12 @@ public static class SlideStore
             var s = node.Data;
             ids[position] = KadenaDb.Scalar<long>(conn, tx,
                 """
-                INSERT INTO slides (presentation_id, position, prev_slide_id, next_slide_id, title, body_text, image_path, layout, created_at, updated_at)
-                VALUES ($p, $pos, NULL, NULL, $title, $body, $img, $layout, $t, $t); SELECT last_insert_rowid();
+                INSERT INTO slides (presentation_id, position, prev_slide_id, next_slide_id, title, body_text, image_path, image_credit, layout, created_at, updated_at)
+                VALUES ($p, $pos, NULL, NULL, $title, $body, $img, $credit, $layout, $t, $t); SELECT last_insert_rowid();
                 """,
                 ("$p", presentationId), ("$pos", position + 1), ("$title", s.Title), ("$body", s.BodyText ?? ""),
-                ("$img", string.IsNullOrWhiteSpace(s.ImagePath) ? null : s.ImagePath), ("$layout", SlideLayouts.Normalize(s.Layout)), ("$t", now));
+                ("$img", string.IsNullOrWhiteSpace(s.ImagePath) ? null : s.ImagePath),
+                ("$credit", string.IsNullOrWhiteSpace(s.ImagePath) || string.IsNullOrWhiteSpace(s.ImageCredit) ? null : s.ImageCredit), ("$layout", SlideLayouts.Normalize(s.Layout)), ("$t", now));
             position++;
         }
         for (int i = 0; i < ids.Length; i++)
@@ -36,7 +37,7 @@ public static class SlideStore
     {
         var rows = new Dictionary<long, (int Position, long? Prev, long? Next, Slide Slide)>();
         using (var cmd = KadenaDb.Command(conn, tx,
-            "SELECT slide_id, position, prev_slide_id, next_slide_id, title, body_text, image_path, layout FROM slides WHERE presentation_id = $p ORDER BY position",
+            "SELECT slide_id, position, prev_slide_id, next_slide_id, title, body_text, image_path, layout, image_credit FROM slides WHERE presentation_id = $p ORDER BY position",
             ("$p", presentationId)))
         using (var r = cmd.ExecuteReader())
             while (r.Read())
@@ -49,6 +50,7 @@ public static class SlideStore
                     BodyText = r.GetString(5),
                     ImagePath = r.IsDBNull(6) ? null : r.GetString(6),
                     Layout = SlideLayouts.Normalize(r.GetString(7)),
+                    ImageCredit = r.IsDBNull(8) ? null : r.GetString(8),
                 });
             }
 

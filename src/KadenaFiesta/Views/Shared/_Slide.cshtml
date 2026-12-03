@@ -1,26 +1,75 @@
 @model Slide
 @{
     var lines = Model.BodyLines();
+    var hasImg = !string.IsNullOrEmpty(Model.ImagePath);
+    var linked = ViewData["LinkCredits"] is true;
+    var photo = linked ? KadenaFiesta.Data.FestivalDecks.PhotoAt(Model.ImagePath) : null;
+    int chars = lines.Sum(l => l.Length);
+    string density = chars > 540 || lines.Length > 8 ? "dense-2" : chars > 360 || lines.Length > 6 ? "dense-1" : "";
+    bool spread = Model.Layout == SlideLayouts.Image && hasImg && lines.Length <= 2 && chars <= 240;
+    bool titlePhoto = Model.Layout == SlideLayouts.Title && hasImg;
 }
-<div class="slide slide-@Model.Layout">
+@functions {
+    private static bool HasCredit(Slide s) => !string.IsNullOrEmpty(s.ImagePath) && !string.IsNullOrWhiteSpace(s.ImageCredit);
+}
+@{
+    void Credit()
+    {
+        if (!HasCredit(Model)) return;
+        if (photo != null && Model.ImageCredit == photo.Credit)
+        {
+            <p class="slide-credit">Photo: <a href="@photo.FilePage" target="_blank" rel="noopener">@photo.Author</a>, <a href="@photo.LicenseUrl" target="_blank" rel="noopener license">@photo.License</a> via Wikimedia Commons</p>
+        }
+        else
+        {
+            <p class="slide-credit">@Model.ImageCredit</p>
+        }
+    }
+}
+<div class="slide slide-@Model.Layout @density @(titlePhoto ? "has-photo" : "") @(spread ? "is-spread" : "")">
     <span class="slide-trim" aria-hidden="true"></span>
     @if (Model.Layout == SlideLayouts.Title)
     {
-        <div class="slide-title-block">
-            <span class="slide-parol" aria-hidden="true"></span>
-            <h2 class="slide-heading">@Model.Title</h2>
-            <span class="slide-rule" aria-hidden="true"></span>
-            @foreach (var l in lines) { <p class="slide-sub">@l</p> }
-            @if (!string.IsNullOrEmpty(Model.ImagePath)) { <img class="slide-img-title" src="@Model.ImagePath" alt="" /> }
+        <div class="slide-title-split">
+            <div class="slide-title-block">
+                <span class="slide-parol" aria-hidden="true"></span>
+                <h2 class="slide-heading">@Model.Title</h2>
+                <span class="slide-rule" aria-hidden="true"></span>
+                @foreach (var l in lines) { <p class="slide-sub">@l</p> }
+            </div>
+            @if (titlePhoto)
+            {
+                <figure class="slide-cover">
+                    <span class="slide-cover-frame"><img src="@Model.ImagePath" alt="" loading="lazy" /></span>
+                    @{ Credit(); }
+                </figure>
+            }
         </div>
+    }
+    else if (spread)
+    {
+        <h2 class="slide-heading">@Model.Title</h2>
+        <figure class="slide-photo">
+            <span class="slide-photo-frame"><img src="@Model.ImagePath" alt="@(lines.Length > 0 ? lines[0] : "Picture for " + Model.Title)" loading="lazy" /></span>
+            <span class="slide-photo-foot">
+                @if (lines.Length > 0)
+                {
+                    <figcaption class="slide-caption">@string.Join(" ", lines)</figcaption>
+                }
+                @{ Credit(); }
+            </span>
+        </figure>
     }
     else
     {
         <h2 class="slide-heading">@Model.Title</h2>
-        <div class="slide-body @(Model.Layout == SlideLayouts.Image && !string.IsNullOrEmpty(Model.ImagePath) ? "has-img" : "")">
-            @if (Model.Layout == SlideLayouts.Image && !string.IsNullOrEmpty(Model.ImagePath))
+        <div class="slide-body @(Model.Layout == SlideLayouts.Image && hasImg ? "has-img" : "")">
+            @if (Model.Layout == SlideLayouts.Image && hasImg)
             {
-                <img class="slide-img" src="@Model.ImagePath" alt="Picture for @Model.Title" />
+                <figure class="slide-figure">
+                    <img class="slide-img" src="@Model.ImagePath" alt="Picture for @Model.Title" loading="lazy" />
+                    @{ Credit(); }
+                </figure>
             }
             @if (lines.Length > 0)
             {
@@ -28,14 +77,17 @@
                     @foreach (var l in lines) { <li>@l</li> }
                 </ul>
             }
-            else if (Model.Layout != SlideLayouts.Image || string.IsNullOrEmpty(Model.ImagePath))
+            else if (Model.Layout != SlideLayouts.Image || !hasImg)
             {
                 <p class="slide-empty">No text on this slide yet.</p>
             }
         </div>
-        @if (Model.Layout != SlideLayouts.Image && !string.IsNullOrEmpty(Model.ImagePath))
+        @if (Model.Layout != SlideLayouts.Image && hasImg)
         {
-            <img class="slide-img-float" src="@Model.ImagePath" alt="" />
+            <figure class="slide-float">
+                <img class="slide-img-float" src="@Model.ImagePath" alt="" loading="lazy" />
+                @{ Credit(); }
+            </figure>
         }
     }
 </div>

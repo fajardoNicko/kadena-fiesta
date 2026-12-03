@@ -30,8 +30,7 @@ public sealed class OriginalController : Controller
     [HttpPost("add")]
     public Task<IActionResult> Add(int id, SlideForm form, string where, int s) => RunAsync(id, async () =>
     {
-        var image = await _uploads.SaveAsync(form.Image);
-        int index = _presentations.AddOriginalSlide(User.ToActor()!, id, where, s - 1, ToSlide(form, image));
+        int index = _presentations.AddOriginalSlide(User.ToActor()!, id, where, s - 1, await form.BuildAsync(_uploads, null));
         TempData["Success"] = $"Original slide {index + 1} added and saved.";
         return index;
     });
@@ -40,8 +39,7 @@ public sealed class OriginalController : Controller
     public Task<IActionResult> Edit(int id, SlideForm form, int s) => RunAsync(id, async () =>
     {
         var current = _presentations.GetOriginal(id)?.Slides.NodeAt(s - 1)?.Data;
-        var image = await _uploads.SaveAsync(form.Image) ?? (form.RemoveImage ? null : current?.ImagePath);
-        int index = _presentations.EditOriginalSlide(User.ToActor()!, id, s - 1, ToSlide(form, image));
+        int index = _presentations.EditOriginalSlide(User.ToActor()!, id, s - 1, await form.BuildAsync(_uploads, current));
         TempData["Success"] = $"Original slide {index + 1} updated and saved.";
         return index;
     });
@@ -61,14 +59,6 @@ public sealed class OriginalController : Controller
         TempData["Success"] = $"Original slide moved to position {index + 1}.";
         return index;
     });
-
-    private static Slide ToSlide(SlideForm form, string? image) => new()
-    {
-        Title = (form.Title ?? "").Trim(),
-        BodyText = (form.BodyText ?? "").Trim(),
-        Layout = SlideLayouts.Normalize(form.Layout),
-        ImagePath = image,
-    };
 
     private IActionResult Run(int id, Func<int> action)
     {

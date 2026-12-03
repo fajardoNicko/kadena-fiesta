@@ -66,37 +66,6 @@ public static class Seed
         (7, "Mawlid (Maulid un-Nabi)", "Nationwide", "Nationwide", "Movable", "Moves yearly"),
     };
 
-    public static readonly (string Topic, (string Layout, string Title, string Body)[] Slides)[] Originals =
-    {
-        ("Giant Lantern Festival", new[]
-        {
-            (SlideLayouts.Title, "Giant Lantern Festival", "Ligligan Parul · City of San Fernando, Pampanga"),
-            (SlideLayouts.Bullets, "Where and when", "- Held in the City of San Fernando, Pampanga\n- Takes place in December, before Christmas Eve\n- San Fernando is known as the \"Christmas Capital of the Philippines\""),
-            (SlideLayouts.Bullets, "The giant parols", "- Barangays build giant lanterns lit by thousands of bulbs\n- Light patterns are switched by hand with a rotor, so the parol seems to dance\n- The lanterns compete in a night-time showcase"),
-            (SlideLayouts.Bullets, "Why it matters", "- The parol recalls the Star of Bethlehem and is a Filipino symbol of Christmas\n- The festival honors the craft of Kapampangan lantern makers"),
-        }),
-        ("Simbang Gabi", new[]
-        {
-            (SlideLayouts.Title, "Simbang Gabi", "Nine dawn Masses before Christmas · Nationwide"),
-            (SlideLayouts.Bullets, "Nine days of Mass", "- A series of nine Masses from December 16 to 24\n- Traditionally celebrated at dawn; evening anticipated Masses are also common\n- Also known as Misa de Gallo"),
-            (SlideLayouts.Bullets, "After the Mass", "- Families share bibingka and puto bumbong sold outside churches\n- Completing all nine Masses is a cherished personal devotion"),
-            (SlideLayouts.Bullets, "Roots", "- The practice dates back to the Spanish colonial period\n- It leads up to Christmas Eve and the Noche Buena meal"),
-        }),
-        ("Sinulog", new[]
-        {
-            (SlideLayouts.Title, "Sinulog", "Cebu City · Third Sunday of January"),
-            (SlideLayouts.Bullets, "Honoring the Santo Niño", "- A religious and cultural festival in honor of the Santo Niño (Child Jesus)\n- The image is enshrined at the Basílica Minore del Santo Niño in Cebu City"),
-            (SlideLayouts.Bullets, "The Sinulog dance", "- Dancers move two steps forward and one step back\n- The name is often linked to \"sulog\", the current of water"),
-            (SlideLayouts.Bullets, "Highlights", "- Fluvial and foot processions\n- Grand street dancing parade with contingents in costume"),
-        }),
-        ("Pahiyas", new[]
-        {
-            (SlideLayouts.Title, "Pahiyas Festival", "Lucban, Quezon · May 15"),
-            (SlideLayouts.Bullets, "A harvest thanksgiving", "- Held in honor of San Isidro Labrador, patron saint of farmers\n- Gives thanks for a bountiful harvest"),
-            (SlideLayouts.Bullets, "Houses in full color", "- Homes are decorated with fruits, vegetables and farm produce\n- Kiping, leaf-shaped rice wafers, hang in bright colors"),
-        }),
-    };
-
     public static void Run(SqliteConnection conn, SqliteTransaction tx, long adminId, string now)
     {
         var categoryIds = new long[Categories.Length];
@@ -121,25 +90,121 @@ public static class Seed
         EnsureOriginals(conn, tx, adminId, now);
     }
 
-    public static int EnsureOriginals(SqliteConnection conn, SqliteTransaction tx, long adminId, string now)
+    public static UpgradeResult EnsureOriginals(SqliteConnection conn, SqliteTransaction tx, long adminId, string now)
     {
-        int added = 0;
-        foreach (var (topic, slides) in Originals.Concat(OriginalDecks.All))
+        var result = new UpgradeResult();
+        foreach (var research in FestivalData.All)
         {
-            long topicId = KadenaDb.Scalar<long>(conn, tx, "SELECT topic_id FROM topics WHERE name = $n", ("$n", topic));
+            long topicId = 0;
+            string location = "", dateText = "";
+            using (var cmd = KadenaDb.Command(conn, tx, "SELECT topic_id, location, date_text FROM topics WHERE name = $n", ("$n", research.Name)))
+            using (var r = cmd.ExecuteReader())
+                if (r.Read()) { topicId = r.GetInt64(0); location = r.GetString(1); dateText = r.GetString(2); }
             if (topicId == 0) continue;
-            if (KadenaDb.Scalar<long>(conn, tx, "SELECT COUNT(*) FROM presentations WHERE topic_id = $t AND version_type = 'ORIGINAL'", ("$t", topicId)) > 0) continue;
+
+            if (StoreResearch(conn, tx, topicId, research, now)) result.ResearchUpdated++;
+
             var list = new SlideList();
-            foreach (var (layout, title, body) in slides) list.AddLast(new Slide { Layout = layout, Title = title, BodyText = body });
-            long presentationId = KadenaDb.Scalar<long>(conn, tx,
-                """
-                INSERT INTO presentations (topic_id, version_type, version_no, title, saved_by, saved_at, based_on_presentation_id, source_note, created_at, updated_at)
-                VALUES ($t, 'ORIGINAL', 1, $title, $u, $now, NULL, $note, $now, $now); SELECT last_insert_rowid();
-                """,
-                ("$t", topicId), ("$title", slides[0].Title), ("$u", adminId), ("$now", now), ("$note", PendingVerification));
+            foreach (var slide in FestivalDecks.Build(research, location, dateText)) list.AddLast(slide);
+
+            long presentationId = 0;
+            long? seedVersion = null;
+            using (var cmd = KadenaDb.Command(conn, tx, "SELECT presentation_id, seed_version FROM presentations WHERE topic_id = $t AND version_type = 'ORIGINAL'", ("$t", topicId)))
+            using (var r = cmd.ExecuteReader())
+                if (r.Read()) { presentationId = r.GetInt64(0); seedVersion = r.IsDBNull(1) ? null : r.GetInt64(1); }
+
+            if (presentationId == 0)
+            {
+                presentationId = KadenaDb.Scalar<long>(conn, tx,
+                    """
+                    INSERT INTO presentations (topic_id, version_type, version_no, title, saved_by, saved_at, based_on_presentation_id, source_note, seed_version, created_at, updated_at)
+                    VALUES ($t, 'ORIGINAL', 1, $title, $u, $now, NULL, $note, $v, $now, $now); SELECT last_insert_rowid();
+                    """,
+                    ("$t", topicId), ("$title", research.Name), ("$u", adminId), ("$now", now), ("$note", research.DeckNote), ("$v", FestivalData.Version));
+                SlideStore.Write(conn, tx, presentationId, list, now);
+                result.Added++;
+                continue;
+            }
+
+            bool untouchedSeed = seedVersion != null
+                ? seedVersion < FestivalData.Version
+                : IsLegacySeed(conn, tx, presentationId, research.Name);
+            if (seedVersion == FestivalData.Version || !untouchedSeed)
+            {
+                if (seedVersion == null) result.KeptEdited++;
+                continue;
+            }
+            KadenaDb.Exec(conn, tx,
+                "UPDATE presentations SET title = $title, saved_by = $u, saved_at = $now, source_note = $note, seed_version = $v, updated_at = $now WHERE presentation_id = $id",
+                ("$title", research.Name), ("$u", adminId), ("$now", now), ("$note", research.DeckNote), ("$v", FestivalData.Version), ("$id", presentationId));
             SlideStore.Write(conn, tx, presentationId, list, now);
-            added++;
+            result.Replaced++;
         }
-        return added;
+        return result;
     }
+
+    public static bool IsLegacySeed(SqliteConnection conn, SqliteTransaction tx, long presentationId, string topicName)
+    {
+        var legacy = LegacyDecks.All.FirstOrDefault(d => d.Topic == topicName).Slides;
+        if (legacy == null) return false;
+        if (KadenaDb.Scalar<string>(conn, tx, "SELECT source_note FROM presentations WHERE presentation_id = $id", ("$id", presentationId)) != PendingVerification)
+            return false;
+        SlideList current;
+        try { current = SlideStore.Read(conn, tx, presentationId); }
+        catch (InvalidDataException) { return false; }
+        var slides = current.TraverseForward();
+        if (slides.Length != legacy.Length) return false;
+        for (int i = 0; i < slides.Length; i++)
+        {
+            var (layout, title, body) = legacy[i];
+            var s = slides[i];
+            if (s.Layout != layout || s.Title != title || s.BodyText != body || s.ImagePath != null || s.ImageCredit != null) return false;
+        }
+        return true;
+    }
+
+    private static bool StoreResearch(SqliteConnection conn, SqliteTransaction tx, long topicId, FestivalResearch research, string now)
+    {
+        if (KadenaDb.Scalar<long>(conn, tx, "SELECT research_version FROM topics WHERE topic_id = $t", ("$t", topicId)) >= FestivalData.Version)
+            return false;
+        KadenaDb.Exec(conn, tx,
+            """
+            UPDATE topics SET overview = $o, research_status = $s, status_note = $sn, source_note = $note, research_version = $v, updated_at = $now
+            WHERE topic_id = $t
+            """,
+            ("$o", research.Overview), ("$s", research.Status), ("$sn", research.StatusNote), ("$note", research.SourceNote),
+            ("$v", FestivalData.Version), ("$now", now), ("$t", topicId));
+        KadenaDb.Exec(conn, tx, "DELETE FROM topic_sources WHERE topic_id = $t", ("$t", topicId));
+        KadenaDb.Exec(conn, tx, "DELETE FROM topic_photos WHERE topic_id = $t", ("$t", topicId));
+        for (int i = 0; i < research.Sources.Length; i++)
+        {
+            var s = research.Sources[i];
+            KadenaDb.Exec(conn, tx,
+                """
+                INSERT INTO topic_sources (topic_id, position, title, publisher, url, created_at, updated_at)
+                VALUES ($t, $p, $title, $pub, $url, $now, $now)
+                """,
+                ("$t", topicId), ("$p", i + 1), ("$title", s.Title), ("$pub", s.Publisher), ("$url", s.Url), ("$now", now));
+        }
+        for (int i = 0; i < research.Photos.Length; i++)
+        {
+            var p = research.Photos[i];
+            KadenaDb.Exec(conn, tx,
+                """
+                INSERT INTO topic_photos (topic_id, position, file_path, author, license, license_url, file_page, caption, created_at, updated_at)
+                VALUES ($t, $p, $path, $a, $l, $lu, $fp, $c, $now, $now)
+                """,
+                ("$t", topicId), ("$p", i + 1), ("$path", p.Path), ("$a", p.Author), ("$l", p.License), ("$lu", p.LicenseUrl),
+                ("$fp", p.FilePage), ("$c", p.Caption), ("$now", now));
+        }
+        return true;
+    }
+}
+
+public sealed class UpgradeResult
+{
+    public int Added { get; set; }
+    public int Replaced { get; set; }
+    public int KeptEdited { get; set; }
+    public int ResearchUpdated { get; set; }
 }

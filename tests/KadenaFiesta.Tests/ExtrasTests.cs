@@ -50,7 +50,7 @@ public sealed class SnapshotStackTests
 
 public sealed class UndoRedoTests : IDisposable
 {
-    private readonly TestDb _t = new();
+    private readonly TestDb _t = new(legacyDecks: true);
     public void Dispose() => _t.Dispose();
 
     private static string[] Titles(RevisionWorkspace w) => w.Slides.TraverseForward().Select(s => s.Title).ToArray();

@@ -28,6 +28,13 @@ public sealed class HomeModel
     public int OriginalCount { get; init; }
     public int RevisionCount { get; init; }
     public Topic[] Featured { get; init; } = Array.Empty<Topic>();
+    public Dictionary<int, TopicPhoto> CoverPhotos { get; init; } = new();
+}
+
+public sealed class CreditsModel
+{
+    public Topic[] Topics { get; init; } = Array.Empty<Topic>();
+    public TopicPhoto[] Photos { get; init; } = Array.Empty<TopicPhoto>();
 }
 
 public sealed class PresentModel
@@ -46,7 +53,25 @@ public sealed class SlideForm
     public string BodyText { get; set; } = "";
     public string Layout { get; set; } = SlideLayouts.Bullets;
     public IFormFile? Image { get; set; }
+    public string? ImageCredit { get; set; }
     public bool RemoveImage { get; set; }
+
+    public Slide ToSlide(string? image, string? credit) => new()
+    {
+        Title = (Title ?? "").Trim(),
+        BodyText = (BodyText ?? "").Trim(),
+        Layout = SlideLayouts.Normalize(Layout),
+        ImagePath = image,
+        ImageCredit = image == null || string.IsNullOrWhiteSpace(credit) ? null : credit.Trim(),
+    };
+
+    public async Task<Slide> BuildAsync(ImageUploads uploads, Slide? current)
+    {
+        var uploaded = await uploads.SaveAsync(Image);
+        if (uploaded != null) return ToSlide(uploaded, ImageCredit);
+        if (RemoveImage || current == null) return ToSlide(null, null);
+        return ToSlide(current.ImagePath, current.ImageCredit);
+    }
 }
 
 public sealed class DeckModel
@@ -116,7 +141,15 @@ public sealed class WorkspaceController : Controller
             OriginalCount = sidebar.WithOriginal.Count,
             RevisionCount = _presentations.RevisionCount(),
             Featured = _presentations.Topics.Where(t => sidebar.WithOriginal.Contains(t.Id)).ToArray(),
+            CoverPhotos = _presentations.Photos.GroupBy(p => p.TopicId).ToDictionary(g => g.Key, g => g.First()),
         });
+    }
+
+    [HttpGet("credits")]
+    public IActionResult Credits()
+    {
+        ViewData["Sidebar"] = Sidebar(null);
+        return View(new CreditsModel { Topics = _presentations.Topics, Photos = _presentations.Photos });
     }
 
     [HttpGet("how-it-works")]
@@ -220,8 +253,7 @@ public sealed class WorkspaceController : Controller
     [Authorize, HttpPost("topic/{id:int}/revised/add")]
     public Task<IActionResult> Add(int id, SlideForm form, string where, int s) => RunAsync(id, async () =>
     {
-        var image = await _uploads.SaveAsync(form.Image);
-        int index = _editor.Add(User.ToActor()!, id, where, s - 1, ToSlide(form, image));
+        int index = _editor.Add(User.ToActor()!, id, where, s - 1, await form.BuildAsync(_uploads, null));
         TempData["Success"] = $"Slide added as slide {index + 1}. Remember to save your revision.";
         return index;
     });
@@ -231,8 +263,7 @@ public sealed class WorkspaceController : Controller
     {
         var actor = User.ToActor()!;
         var current = _editor.Get(actor, id)?.Slides.NodeAt(s - 1)?.Data;
-        var image = await _uploads.SaveAsync(form.Image) ?? (form.RemoveImage ? null : current?.ImagePath);
-        int index = _editor.Edit(actor, id, s - 1, ToSlide(form, image));
+        int index = _editor.Edit(actor, id, s - 1, await form.BuildAsync(_uploads, current));
         TempData["Success"] = $"Slide {index + 1} updated.";
         return index;
     });
@@ -337,14 +368,6 @@ public sealed class WorkspaceController : Controller
         TempData["Info"] = "Unsaved changes discarded. Your saved versions are still listed below.";
         return Redirect($"/topic/{id}/revised");
     }
-
-    private static Slide ToSlide(SlideForm form, string? image) => new()
-    {
-        Title = (form.Title ?? "").Trim(),
-        BodyText = (form.BodyText ?? "").Trim(),
-        Layout = SlideLayouts.Normalize(form.Layout),
-        ImagePath = image,
-    };
 
     private IActionResult Run(int id, Func<int> action)
     {

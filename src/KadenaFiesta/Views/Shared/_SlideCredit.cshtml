@@ -1,0 +1,17 @@
+@model Slide
+@{
+    var photo = KadenaFiesta.Data.FestivalDecks.PhotoAt(Model.ImagePath);
+}
+@if (!string.IsNullOrEmpty(Model.ImagePath) && !string.IsNullOrWhiteSpace(Model.ImageCredit))
+{
+    <p class="credit-line"><i data-lucide="camera"></i>
+        @if (photo != null && Model.ImageCredit == photo.Credit)
+        {
+            <span>Photo: <a href="@photo.FilePage" target="_blank" rel="noopener">@photo.Author</a>, <a href="@photo.LicenseUrl" target="_blank" rel="noopener license">@photo.License</a> via Wikimedia Commons</span>
+        }
+        else
+        {
+            <span>@Model.ImageCredit</span>
+        }
+    </p>
+}

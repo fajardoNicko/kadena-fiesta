@@ -11,10 +11,28 @@ public sealed class TestDb : IDisposable
     public KadenaDb Db { get; }
     public DateTime Now = new(2026, 12, 3, 9, 0, 0);
 
-    public TestDb()
+    public TestDb(bool legacyDecks = false)
     {
         Db = new KadenaDb(Path.Combine(Dir, "kadena_fiesta.db"));
         Db.EnsureCreated(new SeedAccounts { AdminPassword = "admin-pass-1", UserPassword = "user-pass-1" });
+        if (legacyDecks) InstallLegacyDecks();
+    }
+
+    public void InstallLegacyDecks()
+    {
+        using var conn = Db.Open();
+        using var tx = conn.BeginTransaction();
+        foreach (var (topic, slides) in LegacyDecks.All)
+        {
+            long id = KadenaDb.Scalar<long>(conn, tx,
+                "SELECT presentation_id FROM presentations p JOIN topics t ON t.topic_id = p.topic_id WHERE t.name = $n AND version_type = 'ORIGINAL'", ("$n", topic));
+            var list = new SlideList();
+            foreach (var (layout, title, body) in slides) list.AddLast(new Slide { Layout = layout, Title = title, BodyText = body });
+            SlideStore.Write(conn, tx, id, list, "2026-11-01 08:00:00");
+            KadenaDb.Exec(conn, tx, "UPDATE presentations SET title = $t, source_note = $n, seed_version = NULL WHERE presentation_id = $id",
+                ("$t", slides[0].Title), ("$n", Seed.PendingVerification), ("$id", id));
+        }
+        tx.Commit();
     }
 
     public PresentationService NewService() => new(Db, () => Now);
@@ -42,7 +60,7 @@ public sealed class TestDb : IDisposable
 
 public sealed class PersistenceTests : IDisposable
 {
-    private readonly TestDb _t = new();
+    private readonly TestDb _t = new(legacyDecks: true);
     public void Dispose() => _t.Dispose();
 
     private static Slide S(string title, string body = "") => new() { Title = title, BodyText = body };
