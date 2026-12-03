@@ -1,6 +1,6 @@
 @model SidebarModel
 <details class="topic-browser" open data-sidebar>
-    <summary><i data-lucide="list-tree"></i><span>Festival index</span><i data-lucide="chevron-down" class="summary-chev"></i></summary>
+    <summary><i data-lucide="book-open"></i><span>Festival index</span><i data-lucide="chevron-down" class="summary-chev"></i></summary>
     <nav class="topic-nav" aria-label="Festival categories and topics">
         @for (int i = 0; i < Model.Categories.Length; i++)
         {
@@ -26,5 +26,8 @@
             </details>
         }
     </nav>
-    <p class="legend"><span class="topic-dot on" aria-hidden="true"></span> has an Original deck</p>
+    @if (Model.WithOriginal.Count < Model.Topics.Length)
+    {
+        <p class="legend"><span class="topic-dot on" aria-hidden="true"></span> has an Original deck</p>
+    }
 </details>

@@ -4,92 +4,81 @@
     var cats = Model.Sidebar.Categories;
     int Tone(int categoryId) { var i = Array.FindIndex(cats, c => c.Id == categoryId); return i < 0 ? 0 : i % 8; }
     string Short(string month) => month == "Movable" ? "Movable" : month.Length > 3 ? month[..3] : month;
+    var covers = Model.Featured.GroupBy(t => t.CategoryId).Select(g => g.First()).Take(8).ToArray();
+    var allReady = Model.Sidebar.WithOriginal.Count >= Model.Sidebar.Topics.Length;
 }
-<section class="hero">
-    <div class="hero-copy">
-        <p class="eyebrow">Handaan Suite · Presentation builder</p>
-        <h1>Every slide, linked like a <em>lantern chain.</em></h1>
-        <p class="hero-lede">Pick a Philippine festival, read the admin’s Original deck, then build your own Revised copy. Add, edit, delete and reorder slides without ever touching the Original.</p>
-        <div class="hero-actions">
-            <a class="btn btn-primary" href="#browse"><i data-lucide="list-tree"></i> Browse the festivals</a>
-            <a class="btn btn-quiet" href="/how-it-works"><i data-lucide="link-2"></i> How the chain works</a>
+<section class="poster">
+    <div class="poster-copy">
+        <p class="poster-strip"><span>Handaan Suite</span><span>presents</span></p>
+        <h1 class="poster-title">
+            <span class="pt-1">Every slide,</span>
+            <span class="pt-2">linked like a</span>
+            <span class="pt-3">lantern chain!</span>
+        </h1>
+        <p class="poster-lede caption">Pick a Philippine festival, read the admin’s Original deck, then build your own Revised copy. Add, edit, delete and reorder slides without ever touching the Original.</p>
+        <div class="poster-actions">
+            <a class="btn btn-primary btn-lg" href="#browse"><i data-lucide="book-open"></i> Browse the festivals</a>
+            <a class="btn btn-quiet btn-lg" href="/how-it-works"><i data-lucide="link-2"></i> How the chain works</a>
         </div>
     </div>
-    <figure class="hero-art" aria-hidden="true">
-        <svg viewBox="0 0 480 320" role="presentation">
+    <figure class="poster-art" aria-hidden="true">
+        <span class="burst burst-yellow poster-burst"><span>Now<br />showing!</span></span>
+        <svg viewBox="0 0 420 340" role="presentation">
             <defs>
-                <symbol id="hero-parol" viewBox="0 0 40 52">
-                    <rect x="19.3" y="0" width="1.4" height="7" />
-                    <circle cx="20" cy="22" r="15" fill="none" stroke="currentColor" stroke-width="1.6" />
-                    <path d="M20 8L23.53 17.15L33.31 17.67L25.71 23.85L28.23 33.33L20 28L11.77 33.33L14.29 23.85L6.69 17.67L16.47 17.15Z" />
-                    <path d="M17 37L15 50M20 38L20 51M23 37L25 50" stroke="currentColor" stroke-width="1.4" />
+                <pattern id="hero-dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2" fill="#161616" opacity=".22" /></pattern>
+                <pattern id="hero-dots-red" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.6" fill="#E2352B" /></pattern>
+                <symbol id="hero-parol" viewBox="0 0 40 56">
+                    <path d="M20 1V10" stroke="#161616" stroke-width="3" stroke-linecap="round" />
+                    <circle cx="20" cy="24" r="14" fill="#FFF8E6" stroke="#161616" stroke-width="3" />
+                    <path d="M20 13L22.65 20.36L30.46 20.6L24.28 25.39L26.47 32.9L20 28.5L13.53 32.9L15.72 25.39L9.54 20.6L17.35 20.36Z" fill="currentColor" stroke="#161616" stroke-width="2" stroke-linejoin="round" />
+                    <path d="M15 38L13 53M20 39V55M25 38L27 53" stroke="#161616" stroke-width="2.6" stroke-linecap="round" />
                 </symbol>
-                <pattern id="hero-weave" width="24" height="12" patternUnits="userSpaceOnUse">
-                    <rect width="24" height="12" fill="#141D42" />
-                    <path d="M6 1L11 6L6 11L1 6Z" fill="#C98A1B" />
-                    <path d="M18 1L23 6L18 11L13 6Z" fill="#F3EADB" />
-                    <path d="M18 4L20 6L18 8L16 6Z" fill="#8E1B1B" />
-                </pattern>
             </defs>
-            <rect width="480" height="320" rx="6" fill="#141D42" />
-            <ellipse cx="240" cy="40" rx="200" ry="190" fill="#F3EADB" opacity=".07" />
-            <rect x="124" y="146" width="232" height="128" rx="2" fill="#FBF6EC" />
-            <rect x="124" y="146" width="232" height="8" fill="url(#hero-weave)" />
-            <rect x="144" y="174" width="128" height="10" rx="1" fill="#1E2A5A" />
-            <rect x="144" y="196" width="168" height="4" rx="1" fill="#8B7B66" />
-            <rect x="144" y="208" width="148" height="4" rx="1" fill="#8B7B66" />
-            <rect x="144" y="220" width="160" height="4" rx="1" fill="#8B7B66" />
-            <path d="M144 236h6l3-3 3 3h6" stroke="#C98A1B" stroke-width="1.5" fill="none" />
-            <rect x="0" y="274" width="480" height="46" fill="#3A2618" />
-            <path d="M0 286H480M0 300H480" stroke="#4E3422" stroke-width="1" />
-            <rect x="0" y="274" width="480" height="6" fill="url(#hero-weave)" />
-            <path d="M0 0H48V274Q30 260 0 274Z" fill="#6E1414" />
-            <path d="M8 0V266M20 0V262M32 0V266" stroke="#8E1B1B" stroke-width="5" />
-            <path d="M480 0H432V274Q450 260 480 274Z" fill="#6E1414" />
-            <path d="M472 0V266M460 0V262M448 0V266" stroke="#8E1B1B" stroke-width="5" />
-            <rect x="0" y="0" width="480" height="20" fill="#5A1010" />
-            <path d="M0 20Q20 44 40 20Q60 44 80 20Q100 44 120 20Q140 44 160 20Q180 44 200 20Q220 44 240 20Q260 44 280 20Q300 44 320 20Q340 44 360 20Q380 44 400 20Q420 44 440 20Q460 44 480 20Z" fill="#8E1B1B" />
-            <rect x="0" y="14" width="480" height="6" fill="url(#hero-weave)" />
-            <path d="M60 62Q240 122 420 62" fill="none" stroke="#C98A1B" stroke-width="2" stroke-dasharray="5 2" />
-            <use href="#hero-parol" x="84" y="67" width="24" height="32" fill="#C98A1B" color="#C98A1B" />
-            <use href="#hero-parol" x="153" y="81" width="30" height="40" fill="#F3EADB" color="#F3EADB" />
-            <use href="#hero-parol" x="221" y="86" width="38" height="50" fill="#E2453A" color="#C98A1B" />
-            <use href="#hero-parol" x="297" y="81" width="30" height="40" fill="#F3EADB" color="#F3EADB" />
-            <use href="#hero-parol" x="372" y="67" width="24" height="32" fill="#C98A1B" color="#C98A1B" />
+            <rect x="4" y="4" width="412" height="332" fill="#2457C5" />
+            <rect x="4" y="4" width="412" height="332" fill="url(#hero-dots)" />
+            <path d="M210 360L-40 4H40ZM210 360L120 4H190ZM210 360L250 4H320ZM210 360L380 4H460Z" fill="#1E4BB0" />
+            <path d="M14 40Q210 120 406 40" fill="none" stroke="#161616" stroke-width="4" stroke-linecap="round" />
+            <use href="#hero-parol" x="40" y="55" width="40" height="56" color="#F7C531" />
+            <use href="#hero-parol" x="118" y="74" width="46" height="64" color="#FFF8E6" />
+            <use href="#hero-parol" x="246" y="74" width="46" height="64" color="#FFF8E6" />
+            <use href="#hero-parol" x="340" y="55" width="40" height="56" color="#F7C531" />
+            <rect x="96" y="150" width="236" height="150" fill="#161616" />
+            <rect x="86" y="140" width="236" height="150" fill="#FFF8E6" stroke="#161616" stroke-width="4" />
+            <rect x="88" y="142" width="232" height="146" fill="url(#hero-dots-red)" opacity=".28" />
+            <rect x="102" y="156" width="138" height="30" fill="#F7C531" stroke="#161616" stroke-width="3" />
+            <rect x="112" y="166" width="96" height="10" fill="#161616" />
+            <path d="M108 208h160M108 228h184M108 248h140" stroke="#161616" stroke-width="7" stroke-linecap="square" />
+            <use href="#hero-parol" x="180" y="79" width="52" height="72" color="#E2352B" />
+            <rect x="4" y="4" width="412" height="332" fill="none" stroke="#161616" stroke-width="6" />
         </svg>
     </figure>
+    <dl class="billing">
+        <div><dt class="num">@Model.Sidebar.Categories.Length</dt><dd>categories</dd></div>
+        <div><dt class="num">@Model.Sidebar.Topics.Length</dt><dd>festival topics</dd></div>
+        <div><dt class="num">@Model.OriginalCount</dt><dd>original decks</dd></div>
+        <div><dt class="num">@Model.RevisionCount</dt><dd>saved revisions</dd></div>
+    </dl>
 </section>
 
-<dl class="marquee">
-    <div><dt class="num">@Model.Sidebar.Categories.Length</dt><dd>categories</dd></div>
-    <div><dt class="num">@Model.Sidebar.Topics.Length</dt><dd>festival topics</dd></div>
-    <div><dt class="num">@Model.OriginalCount</dt><dd>original decks</dd></div>
-    <div><dt class="num">@Model.RevisionCount</dt><dd>saved revisions</dd></div>
-</dl>
-
-@if (Model.Featured.Length > 0)
+@if (covers.Length > 0)
 {
     <section class="section">
-        <div class="section-head">
-            <div>
-                <p class="eyebrow">Now showing</p>
-                <h2>Ready to present</h2>
-            </div>
-            <p class="section-note">These topics already have an Original deck from the admin.</p>
-        </div>
-        <ol class="playbill">
-            @foreach (var t in Model.Featured)
+        <header class="section-head">
+            <div class="headline-wrap"><p class="headline-tag">Now showing</p><h2 class="headline">Ready to present</h2></div>
+            <p class="section-note balloon balloon-left">@(allReady ? $"All {Model.Sidebar.Topics.Length} topics have an Original deck. Here is one issue from each category." : "These topics already have an Original deck from the admin.")</p>
+        </header>
+        <ol class="covers">
+            @for (int i = 0; i < covers.Length; i++)
             {
-                <li class="bill tone-@Tone(t.CategoryId)">
+                var t = covers[i];
+                <li class="cover tone-@Tone(t.CategoryId)">
                     <a href="/topic/@t.Id">
-                        <span class="bill-poster" aria-hidden="true"><span class="parol"></span></span>
-                        <span class="bill-body">
-                            <span class="bill-cat">@t.CategoryName</span>
-                            <strong class="bill-title">@t.Name</strong>
-                            <span class="bill-meta">@t.Location</span>
-                            <span class="bill-meta">@t.DateText</span>
-                        </span>
-                        <span class="bill-go">Open the deck <i data-lucide="arrow-right"></i></span>
+                        <span class="cover-mast"><span class="cover-brand">Kadena Komiks</span><span class="cover-no num">Blg. @(i + 1)</span></span>
+                        <span class="cover-art" aria-hidden="true"><span class="parol parol-lg"></span></span>
+                        <span class="cover-cat">@t.CategoryName</span>
+                        <strong class="cover-title">@t.Name</strong>
+                        <span class="cover-meta caption">@t.Location · @t.DateText</span>
+                        <span class="cover-go">Open the deck <i data-lucide="arrow-right"></i></span>
                     </a>
                 </li>
             }
@@ -98,25 +87,25 @@
 }
 
 <section class="section browse" id="browse" data-tabs>
-    <div class="section-head">
-        <div>
-            <p class="eyebrow">The festival index</p>
-            <h2>Browse by category</h2>
-        </div>
-        <p class="section-note"><span class="topic-dot on" aria-hidden="true"></span> has an Original deck</p>
-    </div>
-    <div class="browse-grid">
-        <div class="cat-index" role="tablist" aria-label="Festival categories" aria-orientation="vertical">
+    <header class="section-head">
+        <div class="headline-wrap"><p class="headline-tag">Talaan ng nilalaman</p><h2 class="headline">Browse by category</h2></div>
+        @if (!allReady)
+        {
+            <p class="section-note"><span class="topic-dot on" aria-hidden="true"></span> has an Original deck</p>
+        }
+    </header>
+    <div class="toc">
+        <div class="toc-index" role="tablist" aria-label="Festival categories" aria-orientation="vertical">
             @for (int i = 0; i < cats.Length; i++)
             {
                 var c = cats[i];
                 var n = Model.Sidebar.Topics.Count(x => x.CategoryId == c.Id);
                 <button type="button" role="tab" class="cat-tab tone-@(i % 8)" id="cat-tab-@c.Id" aria-controls="cat-panel-@c.Id" aria-selected="@(i == 0 ? "true" : "false")" data-tab>
-                    <i data-lucide="@c.Icon"></i><span class="cat-tab-name">@c.Name</span><span class="cat-tab-count num">@n</span>
+                    <span class="cat-tab-no num" aria-hidden="true">@(i + 1)</span><span class="cat-tab-name">@c.Name</span><span class="cat-tab-count num">@n</span>
                 </button>
             }
         </div>
-        <div class="cat-panels">
+        <div class="toc-pages">
             @for (int i = 0; i < cats.Length; i++)
             {
                 var c = cats[i];
@@ -126,6 +115,7 @@
                     <header class="cat-panel-head">
                         <span class="cat-badge" aria-hidden="true"><i data-lucide="@c.Icon"></i></span>
                         <div>
+                            <p class="cat-panel-kicker">Kabanata <span class="num">@(i + 1)</span></p>
                             <h3>@c.Name</h3>
                             <p class="cat-panel-count"><span class="num">@topics.Length</span> topics · <span class="num">@ready</span> with an Original deck</p>
                         </div>
@@ -138,8 +128,9 @@
                                 <a href="/topic/@t.Id">
                                     <span class="topic-dot @(has ? "on" : "")" aria-hidden="true"></span>
                                     <span class="topic-name">@t.Name</span>
-                                    <span class="topic-place">@t.Location</span>
+                                    <span class="topic-leader" aria-hidden="true"></span>
                                     <span class="topic-month">@Short(t.Month)</span>
+                                    <span class="topic-place">@t.Location</span>
                                     @if (!has) { <span class="sr-only">(no original yet)</span> }
                                 </a>
                             </li>

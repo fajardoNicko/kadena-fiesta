@@ -11,17 +11,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@(ViewData["Title"] is string t ? t + " · " : "")Kadena Fiesta</title>
     <meta name="description" content="Kadena Fiesta: every slide, linked like a lantern chain." />
-    <meta name="theme-color" content="#141D42" />
+    <meta name="theme-color" content="#161616" />
     <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/kadena.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/komiks.css" asp-append-version="true" />
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
         <div class="container header-row">
             <a class="brand" href="/">
-                <img src="~/img/logo.svg" alt="" width="44" height="44" />
+                <img src="~/img/logo.svg" alt="" width="52" height="52" />
                 <span class="brand-text">
                     <span class="brand-name">Kadena Fiesta</span>
                     <span class="brand-tag">Every slide, linked like a lantern chain.</span>
@@ -29,7 +29,7 @@
             </a>
             <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" data-nav-toggle><i data-lucide="menu"></i></button>
             <nav class="site-nav" data-nav aria-label="Main">
-                <a href="/" class="@Active("/")"><i data-lucide="presentation"></i> Festivals</a>
+                <a href="/" class="@Active("/")"><i data-lucide="book-open"></i> Festivals</a>
                 <a href="/how-it-works" class="@Active("/how-it-works")"><i data-lucide="link-2"></i> How it works</a>
                 @if (signedIn)
                 {
@@ -46,7 +46,6 @@
             </nav>
         </div>
     </header>
-    <div class="weave weave-header" aria-hidden="true"></div>
 
     <main class="page" id="main">
         <div class="container @(ViewData["Wide"] is true ? "container-wide" : "")">
@@ -56,10 +55,10 @@
     </main>
 
     <footer class="site-footer">
-        <div class="weave weave-footer" aria-hidden="true"></div>
         <div class="container footer-row">
-            <span class="footer-brand"><img src="~/img/logo.svg" alt="" width="28" height="28" /> Kadena Fiesta <span class="footer-sep">·</span> part of Handaan Suite</span>
+            <span class="footer-brand"><img src="~/img/logo.svg" alt="" width="36" height="36" /> <span><strong>Kadena Fiesta</strong> <span class="footer-sep">/</span> part of Handaan Suite</span></span>
             <span class="footer-links"><a href="/">Festivals</a><a href="/how-it-works">How it works</a></span>
+            <p class="footer-print">Komiks edition. Every panel, balloon and lantern is drawn in CSS and SVG.</p>
         </div>
     </footer>
 

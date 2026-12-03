@@ -1,6 +1,6 @@
 @model DeckModel
 <div class="chain-wrap @(Model.Mode == DeckModes.Original ? "chain-original" : "chain-revised")">
-    <p class="chain-caption"><span>The lantern chain</span><span class="num">@Model.Count slides</span></p>
+    <p class="chain-caption"><span class="caption">Ang kadena: the lantern chain</span><span class="caption caption-tag num">@Model.Count slides</span></p>
     <ol class="chain" aria-label="Slide chain">
         @for (int i = 0; i < Model.Nodes.Length; i++)
         {

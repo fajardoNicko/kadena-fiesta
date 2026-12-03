@@ -12,10 +12,10 @@ Kadena Fiesta is the presentation builder of **Handaan Suite**, a family of four
 
 | Frame | What it does |
 |---|---|
-| **A. Category and topic list** | The 8 categories and 42 festival topics from Appendix A (the same data Fiestack uses), shown as a collapsible festival index in the workspace and as a tabbed category index on the home page. An ochre diamond marks topics that already have an Original deck. |
-| **B. ORIGINAL** (indigo header) | Read-only for users, with Previous/Next buttons, ←/→ keys and a "Slide 3 of 7" counter. An **admin** can create the Original, then add slides at the start, after the selected slide or at the end, and edit, delete or move them left and right. Each admin change is saved right away. Topics without an Original show "The admin has not created the original yet". |
-| **C. REVISED** (T'nalak red header) | **Create revised copy** deep-copies the Original. Users can add slides (start, after the selected slide, end), edit, delete, move left/right, go Previous/Next, **Save revision** (each save is a new `Revised vN` with a timestamp), **Reset to Original**, **Undo/Redo**, **Import from Fiestack**, close the copy, and list or reopen earlier versions. |
-| **D. Presentation workspace** | A 16:9 slide canvas with three layouts (title, bullets, picture and text) and optional picture uploads. A lantern-chain filmstrip shows parol-capped thumbnails tied on one string, with the selected slide highlighted. The workspace also has Original/Revised tabs and labels, and a full-screen **Present** mode. |
+| **A. Category and topic list** | The 8 categories and 42 festival topics from Appendix A (the same data Fiestack uses), shown as a collapsible festival index in the workspace and as a komiks table of contents (Talaan ng nilalaman) on the home page. |
+| **B. ORIGINAL** (blue "Unang labas" header) | Read-only for users, with Previous/Next buttons, ←/→ keys and a "Slide 3 of 7" counter. An **admin** can create the Original, then add slides at the start, after the selected slide or at the end, and edit, delete or move them left and right. Each admin change is saved right away. A topic without an Original would show "The admin has not created the original yet" (every seeded topic has one). |
+| **C. REVISED** (red "Bagong bersyon" header) | **Create revised copy** deep-copies the Original. Users can add slides (start, after the selected slide, end), edit, delete, move left/right, go Previous/Next, **Save revision** (each save is a new `Revised vN` with a timestamp), **Reset to Original**, **Undo/Redo**, **Import from Fiestack**, close the copy, and list or reopen earlier versions. |
+| **D. Presentation workspace** | A 16:9 slide canvas with three layouts (title, bullets, picture and text) and optional picture uploads. A lantern-chain filmstrip shows komiks panels hanging from one string by parol clips, with the selected panel outlined in thick red. The workspace also has Original/Revised tabs and labels, and a full-screen **Present** mode. |
 | **Accounts** | Sign in, USER self-registration and a My revisions page. Seeded `admin` (ADMIN) and `user` (USER). Roles are checked in the controller (`[Authorize(Roles = "ADMIN")]`) and again in the service (`RoleException`). |
 | **How it works** | A small page that explains the linked list. A collapsible table shows a real Original chain with position, slide id and prev/next ids. |
 
@@ -56,7 +56,7 @@ See [docs/DATA_STRUCTURE.md](docs/DATA_STRUCTURE.md) for every operation, its co
 - C# / .NET 8, ASP.NET Core MVC with Razor views, plain CSS and JavaScript (no Bootstrap, no jQuery)
 - SQLite through `Microsoft.Data.Sqlite` 8.0.11 with parameterized SQL, `PRAGMA foreign_keys = ON` and transactions
 - `BCrypt.Net-Next` 4.0.3 for password hashing, cookie authentication with roles, and antiforgery on every POST
-- Heritage weave design system in `wwwroot/css/kadena.css` (abaca, indigo, T'nalak red and ochre; woven bands, banig texture and a theatre stage drawn in CSS/SVG), Playfair Display and Public Sans fonts, Lucide icons
+- Komiks design system in `wwwroot/css/komiks.css`: vintage Filipino komiks and teatro billing posters. Pulp cream `#F4E9CF`, ink `#161616`, komiks red `#E2352B`, yellow `#F7C531` and blue `#2457C5`, with halftone dot screens, thick ink outlines, hard offset shadows, caption boxes, speech balloons and starburst shapes, all drawn in CSS and SVG. Bangers for headlines, Chivo for text (both bundled in `wwwroot/fonts`), Lucide icons
 - xUnit tests
 
 ## Run it
@@ -95,12 +95,14 @@ src/KadenaFiesta/
   Services/          PresentationService (+ OriginalAuthoring), RevisionEditor + WorkspaceStore, UserAccounts, FiestackImporter
   Controllers/       Workspace (frames A-D, present), Original (admin), Account
   Views/             Workspace/*, Account/Form, Shared/_Layout, _Sidebar, _Slide, _Filmstrip, _SlideForms
-  wwwroot/           css/kadena.css, js/site.js, js/present.js, img/logo.svg
+  wwwroot/           css/komiks.css, css/fonts.css, fonts/, js/site.js, js/present.js, img/logo.svg
 tests/KadenaFiesta.Tests/
 docs/                DATA_STRUCTURE.md, ERD.md, TESTING.md, screenshots/
 ```
 
 ## Assumptions
+
+**Design note:** the guideline suggests one shared "Pasko sa Gabi" palette and font pair for all four apps. At the client's request, each Handaan Suite app now has its own visual identity instead (Fiestack: fiesta street poster, Kadena Fiesta: komiks and teatro poster, Bodega Buena and Pila Buena: sari-sari and palengke signage). The required data structures, features and database rules are unchanged.
 - Topics are the 42 Appendix A festivals with their category, region, location and "when" text copied exactly. A `month` column holds the month from A.3, and `Movable` is used for Moriones, Hinugyaw and the three Islamic observances.
 - Every one of the 42 topics comes with an Original deck. Four (Giant Lantern Festival, Simbang Gabi, Sinulog, Pahiyas) are hand-written. The other 38 are built from the Fiestack summary data (history, highlights and reason for celebrating) and kept as static data in `Data/OriginalDecks.cs`, so Kadena does not depend on Fiestack at run time. All decks carry the note "Content pending verification (NCCA/TPB)" and end with a Sources slide. An existing database is upgraded at start-up: any topic without an Original gets one, and existing Originals and revised versions are never touched.
 - A topic has at most one Original (`version_type = ORIGINAL`, `version_no = 1`). Admin edits replace its slides in place. The Original is not locked after the admin enters it, so the admin can keep refining it. Existing revised copies and saved versions are never affected.
@@ -117,11 +119,11 @@ docs/                DATA_STRUCTURE.md, ERD.md, TESTING.md, screenshots/
 
 | | |
 |---|---|
-| ![Home](docs/screenshots/01-home.png) Home: categories and topics | ![Original](docs/screenshots/02-original.png) Original, read-only |
+| ![Home](docs/screenshots/01-home.png) Home: billing poster, komiks covers and table of contents | ![Original](docs/screenshots/02-original.png) Original, read-only |
 | ![Revised editor](docs/screenshots/03-revised-editor.png) Revised editor | ![Present](docs/screenshots/04-present-mode.png) Present mode |
-| ![Admin](docs/screenshots/05-admin-original.png) Admin editing the Original | ![Empty](docs/screenshots/06-no-original-yet.png) Topic without an Original |
+| ![Admin](docs/screenshots/05-admin-original.png) Admin editing the Original | ![Start](docs/screenshots/06-start-revised.png) Revised tab before a copy exists |
 | ![How it works](docs/screenshots/07-how-it-works.png) How it works | ![My revisions](docs/screenshots/08-my-revisions.png) My revisions |
 | ![Mobile](docs/screenshots/09-mobile-original.png) Phone width, Original | ![Sign in](docs/screenshots/10-sign-in.png) Sign in |
 | ![Mobile editor](docs/screenshots/11-mobile-revised.png) Phone width, Revised editor | ![Mobile home](docs/screenshots/12-mobile-home.png) Phone width, home |
 | ![Not found](docs/screenshots/13-not-found.png) Not found page | ![Copy menu](docs/screenshots/14-revised-menu.png) Reset and Close in the copy menu |
-| ![No revisions](docs/screenshots/15-no-revisions.png) My revisions, empty | ![Create Original](docs/screenshots/16-admin-create-original.png) Admin view of a topic without an Original |
+| ![No revisions](docs/screenshots/15-no-revisions.png) My revisions, empty | ![Mobile present](docs/screenshots/16-mobile-present.png) Phone width, Present mode |
