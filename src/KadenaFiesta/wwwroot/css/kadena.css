@@ -49,7 +49,7 @@
 .legend { display: flex; align-items: center; gap: 8px; font-size: var(--fs-12); color: var(--ink-muted); margin: var(--s-1) 0 0; }
 
 .workspace { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: var(--s-3); align-items: start; }
-@media (max-width: 960px) { .workspace { grid-template-columns: 1fr; } }
+@media (max-width: 960px) { .workspace { grid-template-columns: minmax(0, 1fr); } }
 .ws-side { position: sticky; top: var(--s-2); max-height: calc(100vh - 32px); overflow: auto; }
 @media (max-width: 960px) { .ws-side { position: static; max-height: none; } }
 .topic-browser { background: var(--snow); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--s-1); }
