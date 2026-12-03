@@ -68,7 +68,6 @@ public static partial class FestivalDecks
             Title = r.Name,
             BodyText = $"{location} · {dateText}",
             ImagePath = cover?.Path,
-            ImageCredit = cover?.Credit,
         });
         slides.Add(new Slide { Title = "Overview", BodyText = Points(Sentences(r.Overview)) });
 
@@ -93,19 +92,12 @@ public static partial class FestivalDecks
                 Title = "In pictures",
                 BodyText = photo.Caption,
                 ImagePath = photo.Path,
-                ImageCredit = photo.Credit,
             });
 
         slides.Add(new Slide { Title = "Why it is celebrated", BodyText = Points(Sentences(r.Why)) });
         slides.Add(new Slide { Title = "When and where", BodyText = Points(r.Practical) });
         if (r.DidYouKnow.Length > 0)
             slides.Add(new Slide { Title = "Did you know?", BodyText = Points(r.DidYouKnow) });
-
-        var sources = r.Sources.Select(s => $"{s.Publisher}: {s.Title}").ToList();
-        sources.Add(r.Status == FestivalResearch.Sourced ? "Status: Sourced" : $"Status: Limited sources. {r.StatusNote}");
-        if (r.SourceNote.Length > 0) sources.Add("Source note: " + r.SourceNote);
-        sources.Add(FestivalResearch.ConfirmLine);
-        slides.Add(new Slide { Title = "Sources", BodyText = Points(sources) });
         return slides.ToArray();
     }
 }

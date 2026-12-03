@@ -2,7 +2,7 @@ namespace KadenaFiesta.Data;
 
 public static class FestivalData
 {
-    public const int Version = 1;
+    public const int Version = 2;
 
     public static readonly FestivalResearch[] All =
     {
@@ -128,7 +128,11 @@ public static class FestivalData
             Confidence: "high",
             StatusNote: "",
             SourceNote: "Sources differ on the pre-Hispanic roots of the rites, so treat them as a likely theory.",
-            Photos: Array.Empty<ResearchPhoto>()),
+            Photos: new[]
+            {
+                new ResearchPhoto("obando-fertility-rites-1.jpg", "", "", "", "", "Obando Fertility Rites in Obando, Bulacan."),
+                new ResearchPhoto("obando-fertility-rites-2.jpg", "", "", "", "", "Another scene from the Obando Fertility Rites in Obando, Bulacan."),
+            }),
         new FestivalResearch(
             Name: "Peñafrancia",
             Overview: "The Peñafrancia Festival is a September celebration in Naga City, Camarines Sur, honoring Our Lady of Peñafrancia (Ina, the patroness of Bicol) and the Divino Rostro (Divine Face). It features processions, a novena and a river procession on the Naga River.",
@@ -146,7 +150,11 @@ public static class FestivalData
             Confidence: "medium",
             StatusNote: "",
             SourceNote: "Sources differ on the founding year (1710 or 1712).",
-            Photos: Array.Empty<ResearchPhoto>()),
+            Photos: new[]
+            {
+                new ResearchPhoto("penafrancia-festival-1.jpg", "", "", "", "", "Peñafrancia in Naga City."),
+                new ResearchPhoto("penafrancia-festival-2.jpg", "", "", "", "", "Another scene from the Peñafrancia in Naga City."),
+            }),
         new FestivalResearch(
             Name: "Kabkaban",
             Overview: "The Kabkaban Festival is held in Carcar City, Cebu, during the town fiesta of its patron, St. Catherine of Alexandria (Santa Catalina). Local school and barangay contingents perform street dances and presentations of Carcar culture.",
@@ -164,7 +172,10 @@ public static class FestivalData
             Confidence: "low",
             StatusNote: "Coverage is thin and no official LGU, NCCA or DOT page was available.",
             SourceNote: "Fiesta dates vary by source and year (November 23 to 25), and sources differ on the meaning of the name.",
-            Photos: Array.Empty<ResearchPhoto>()),
+            Photos: new[]
+            {
+                new ResearchPhoto("kabkaban-festival-1.jpg", "", "", "", "", "Kabkaban in Carcar City, Cebu."),
+            }),
         new FestivalResearch(
             Name: "Hermosa Festival",
             Overview: "The Zamboanga Hermosa Festival, also called Fiesta Pilar, is a month-long celebration in Zamboanga City honoring Our Lady of the Pillar (Nuestra Señora del Pilar). Its main religious day is October 12.",
@@ -265,7 +276,11 @@ public static class FestivalData
             Confidence: "low",
             StatusNote: "Coverage is thin and no official LGU or NCCA page was available.",
             SourceNote: "",
-            Photos: Array.Empty<ResearchPhoto>()),
+            Photos: new[]
+            {
+                new ResearchPhoto("bonga-festival-1.jpg", "", "", "", "", "Bonga in Sibonga, Cebu."),
+                new ResearchPhoto("bonga-festival-2.jpg", "", "", "", "", "Another scene from the Bonga in Sibonga, Cebu."),
+            }),
         new FestivalResearch(
             Name: "Ani-anihan",
             Overview: "The Ani-anihan Festival is held in Tabuelan, Cebu, on the feast of St. John the Baptist, the town's patron saint. Its name comes from ani, meaning harvest, and it features street dancing about planting and harvesting.",
@@ -282,7 +297,11 @@ public static class FestivalData
             Confidence: "low",
             StatusNote: "Only two brief, non-official sources were found.",
             SourceNote: "One reference gives June 23 instead of June 24 (Festivalscape).",
-            Photos: Array.Empty<ResearchPhoto>()),
+            Photos: new[]
+            {
+                new ResearchPhoto("ani-anihan-festival-1.jpg", "", "", "", "", "Ani-anihan in Tabuelan, Cebu."),
+                new ResearchPhoto("ani-anihan-festival-2.jpg", "", "", "", "", "Another scene from the Ani-anihan in Tabuelan, Cebu."),
+            }),
         new FestivalResearch(
             Name: "Banayan",
             Overview: "Banayan is a cultural and harvest festival of Banaybanay, Davao Oriental. It is held every October 28 and centers on rice, the town's main crop.",
@@ -298,7 +317,11 @@ public static class FestivalData
             Confidence: "low",
             StatusNote: "Only one source, a travel site, was found.",
             SourceNote: "",
-            Photos: Array.Empty<ResearchPhoto>()),
+            Photos: new[]
+            {
+                new ResearchPhoto("banayan-festival-1.jpg", "", "", "", "", "Banayan in Banaybanay, Davao Oriental."),
+                new ResearchPhoto("banayan-festival-2.jpg", "", "", "", "", "Another scene from the Banayan in Banaybanay, Davao Oriental."),
+            }),
         new FestivalResearch(
             Name: "Lanzones Festival",
             Overview: "The Lanzones Festival is an annual harvest thanksgiving in Camiguin, celebrating the island's lanzones fruit. It is held in October and lasts about a week.",
@@ -398,7 +421,11 @@ public static class FestivalData
             Confidence: "low",
             StatusNote: "Only the Lapuyan LGU page and one travel site were found.",
             SourceNote: "",
-            Photos: Array.Empty<ResearchPhoto>()),
+            Photos: new[]
+            {
+                new ResearchPhoto("kamgbegu-festival-1.jpg", "", "", "", "", "Kamgbegu in Lapuyan, Zamboanga del Sur."),
+                new ResearchPhoto("kamgbegu-festival-2.jpg", "", "", "", "", "Another scene from the Kamgbegu in Lapuyan, Zamboanga del Sur."),
+            }),
         new FestivalResearch(
             Name: "Kalinga Festival",
             Overview: "The Kalinga Festival marks the founding anniversary of Kalinga province together with the Bodong Festival, a celebration of the Kalinga peace pact. It is held in Tabuk City in February.",
@@ -476,7 +503,11 @@ public static class FestivalData
             Confidence: "low",
             StatusNote: "Only one source specific to the festival was found.",
             SourceNote: "",
-            Photos: Array.Empty<ResearchPhoto>()),
+            Photos: new[]
+            {
+                new ResearchPhoto("bicol-arts-festival-1.jpg", "", "", "", "", "Bicol Arts Festival in Legazpi City, Albay."),
+                new ResearchPhoto("bicol-arts-festival-2.jpg", "", "", "", "", "Another scene from the Bicol Arts Festival in Legazpi City, Albay."),
+            }),
         new FestivalResearch(
             Name: "Philippine International Arts Festival",
             Overview: "The Philippine Arts Festival (PAF) is the National Commission for Culture and the Arts program for National Arts Month, held every February. It brings together events from the NCCA's seven arts committees.",
@@ -493,7 +524,10 @@ public static class FestivalData
             Confidence: "medium",
             StatusNote: "",
             SourceNote: "The sources call this event the Philippine Arts Festival (PAF).",
-            Photos: Array.Empty<ResearchPhoto>()),
+            Photos: new[]
+            {
+                new ResearchPhoto("philippine-arts-festival-1.jpg", "", "", "", "", "Philippine International Arts Festival in the Philippines."),
+            }),
         new FestivalResearch(
             Name: "International Bamboo Organ Festival",
             Overview: "The International Bamboo Organ Festival is an annual music festival in Las Piñas City, centered on the historic Bamboo Organ of St. Joseph Parish Church. It is held in February.",
@@ -509,7 +543,11 @@ public static class FestivalData
             Confidence: "medium",
             StatusNote: "",
             SourceNote: "",
-            Photos: Array.Empty<ResearchPhoto>()),
+            Photos: new[]
+            {
+                new ResearchPhoto("bamboo-organ-festival-1.jpg", "", "", "", "", "International Bamboo Organ Festival in Las Piñas City."),
+                new ResearchPhoto("bamboo-organ-festival-2.jpg", "", "", "", "", "Another scene from the International Bamboo Organ Festival in Las Piñas City."),
+            }),
         new FestivalResearch(
             Name: "Halaran",
             Overview: "Halaran is a festival of Roxas City, Capiz, tied to the arrival of Bornean datus on Panay. It is a thanksgiving festival that later merged with the city's Sinadya festival.",
@@ -668,7 +706,11 @@ public static class FestivalData
             Confidence: "high",
             StatusNote: "",
             SourceNote: "",
-            Photos: Array.Empty<ResearchPhoto>()),
+            Photos: new[]
+            {
+                new ResearchPhoto("parada-ng-lechon-festival-1.jpg", "", "", "", "", "Parada ng Lechon in Balayan, Batangas."),
+                new ResearchPhoto("parada-ng-lechon-festival-2.jpg", "", "", "", "", "Another scene from the Parada ng Lechon in Balayan, Batangas."),
+            }),
         new FestivalResearch(
             Name: "Tuna Festival",
             Overview: "The Tuna Festival is a week-long annual celebration in General Santos City, the Tuna Capital of the Philippines, held in the first week of September. It coincides with the city's charter anniversary.",
@@ -686,7 +728,11 @@ public static class FestivalData
             Confidence: "medium",
             StatusNote: "",
             SourceNote: "",
-            Photos: Array.Empty<ResearchPhoto>()),
+            Photos: new[]
+            {
+                new ResearchPhoto("tuna-festival-1.jpg", "", "", "", "", "Tuna Festival in General Santos City."),
+                new ResearchPhoto("tuna-festival-2.jpg", "", "", "", "", "Another scene from the Tuna Festival in General Santos City."),
+            }),
         new FestivalResearch(
             Name: "Giant Lantern Festival",
             Overview: "The Giant Lantern Festival (Ligligan Parul) is a mid-December competition of giant lanterns in San Fernando, Pampanga. The city is nicknamed the Christmas Capital of the Philippines.",
@@ -724,7 +770,11 @@ public static class FestivalData
             Confidence: "medium",
             StatusNote: "",
             SourceNote: "The 2025 edition opened on November 4 (Tribune), so the season starts in early November.",
-            Photos: Array.Empty<ResearchPhoto>()),
+            Photos: new[]
+            {
+                new ResearchPhoto("belenismo-sa-tarlac-1.jpg", "", "", "", "", "Belenismo sa Tarlac in Tarlac."),
+                new ResearchPhoto("belenismo-sa-tarlac-2.jpg", "", "", "", "", "Another scene from Belenismo sa Tarlac in Tarlac."),
+            }),
         new FestivalResearch(
             Name: "Simbang Gabi",
             Overview: "Simbang Gabi is a series of nine early-morning or night Masses celebrated by Filipino Catholics from December 16 to 24 before Christmas. The last Mass is called Misa de Gallo (Rooster's Mass).",
@@ -828,6 +878,9 @@ public static class FestivalData
             Confidence: "medium",
             StatusNote: "",
             SourceNote: "Sources show Maulid is a legal holiday in specified provinces and cities rather than nationwide.",
-            Photos: Array.Empty<ResearchPhoto>()),
+            Photos: new[]
+            {
+                new ResearchPhoto("maulid-un-nabi-1.jpg", "", "", "", "", "Mawlid (Maulid un-Nabi) in the Philippines."),
+            }),
     };
 }

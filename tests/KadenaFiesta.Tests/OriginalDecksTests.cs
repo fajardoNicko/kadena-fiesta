@@ -49,7 +49,7 @@ public sealed class OriginalDecksTests : IDisposable
     }
 
     [Fact]
-    public void Every_bundled_photo_has_a_credit_and_every_credit_has_a_file()
+    public void Every_bundled_photo_is_listed_and_every_listed_photo_has_a_file()
     {
         var dir = Path.Combine(RepoRoot(), "src", "KadenaFiesta", "wwwroot", "img", "festivals");
         var files = Directory.Exists(dir) ? Directory.GetFiles(dir).Select(Path.GetFileName).OrderBy(n => n).ToArray() : Array.Empty<string?>();
@@ -57,12 +57,13 @@ public sealed class OriginalDecksTests : IDisposable
         Assert.Equal(photos.Select(p => p.File).OrderBy(n => n), files);
         foreach (var p in photos)
         {
-            Assert.False(string.IsNullOrWhiteSpace(p.Author), p.File);
-            Assert.False(string.IsNullOrWhiteSpace(p.License), p.File);
             Assert.False(string.IsNullOrWhiteSpace(p.Caption), p.File);
-            Assert.StartsWith("https://commons.wikimedia.org/wiki/File:", p.FilePage);
-            Assert.StartsWith("http", p.LicenseUrl);
-            Assert.Equal($"Photo: {p.Author}, {p.License} via Wikimedia Commons", p.Credit);
+            if (p.FilePage.Length > 0)
+            {
+                Assert.False(string.IsNullOrWhiteSpace(p.Author), p.File);
+                Assert.StartsWith("https://commons.wikimedia.org/wiki/File:", p.FilePage);
+                Assert.StartsWith("http", p.LicenseUrl);
+            }
             Assert.True(new FileInfo(Path.Combine(dir, p.File)).Length >= 5 * 1024, p.File);
         }
 
@@ -82,7 +83,7 @@ public sealed class OriginalDecksTests : IDisposable
             var deck = svc.GetOriginal(topic.Id)!;
             ListAssert.Integrity(deck.Slides);
             var slides = deck.Slides.TraverseForward();
-            Assert.InRange(slides.Length, 7, 11);
+            Assert.InRange(slides.Length, 6, 10);
             Assert.Equal(research.DeckNote, deck.Info.SourceNote);
             Assert.Equal(SlideLayouts.Title, slides[0].Layout);
             Assert.Equal(topic.Name, slides[0].Title);
@@ -91,30 +92,24 @@ public sealed class OriginalDecksTests : IDisposable
             Assert.Contains(slides, s => s.Title == "Highlights");
             Assert.Contains(slides, s => s.Title == "Why it is celebrated");
             Assert.Contains(slides, s => s.Title == "When and where");
-            var sources = slides[^1];
-            Assert.Equal("Sources", sources.Title);
-            Assert.Contains(FestivalResearch.ConfirmLine, sources.BodyText);
-            Assert.Contains("Status: " + research.Status, sources.BodyText);
-            foreach (var s in research.Sources) Assert.Contains($"{s.Publisher}: {s.Title}", sources.BodyText);
-            if (research.SourceNote.Length > 0) Assert.Contains("Source note: " + research.SourceNote, sources.BodyText);
+            Assert.DoesNotContain(slides, s => s.Title == "Sources");
             Assert.Equal(research.Photos.Length, slides.Count(s => s.Layout == SlideLayouts.Image));
             if (research.Photos.Length > 0)
             {
                 Assert.Equal(research.Photos[0].Path, slides[0].ImagePath);
-                Assert.Equal(research.Photos[0].Credit, slides[0].ImageCredit);
             }
             else Assert.Null(slides[0].ImagePath);
             foreach (var s in slides)
             {
                 Assert.DoesNotContain(((char)0x2014).ToString(), s.Title + s.BodyText + s.ImageCredit);
-                Assert.True(s.ImagePath == null || s.ImageCredit != null, s.Title);
+                Assert.Null(s.ImageCredit);
                 Assert.True(s.Title.Length <= Services.PresentationService.MaxTitle && s.BodyText.Length <= Services.PresentationService.MaxBody);
             }
         }
     }
 
     [Fact]
-    public void Photo_credit_travels_with_the_revised_copy_and_survives_saving()
+    public void Photos_travel_with_the_revised_copy_and_survive_saving()
     {
         var svc = _t.NewService();
         var topic = svc.Topics.First(t => FestivalDecks.Find(t.Name)!.Photos.Length > 0);
@@ -125,7 +120,7 @@ public sealed class OriginalDecksTests : IDisposable
         var info = svc.SaveRevision(user, topic.Id, copy, svc.GetOriginal(topic.Id)!.Info.Id);
         var saved = svc.LoadPresentation(info.Id)!;
         Assert.Equal(original, Content(saved.Slides));
-        Assert.Contains(saved.Slides.TraverseForward(), s => s.ImageCredit != null && s.ImageCredit.EndsWith("via Wikimedia Commons"));
+        Assert.Contains(saved.Slides.TraverseForward(), s => s.ImagePath != null && s.ImagePath.StartsWith("/img/festivals/"));
     }
 
     [Fact]

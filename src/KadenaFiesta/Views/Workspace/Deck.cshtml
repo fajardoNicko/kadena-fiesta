@@ -114,7 +114,7 @@
                 <div class="theatre">
                     <div class="stage">
                         <a class="stage-nav @(prevUrl == null ? "disabled" : "")" href="@(prevUrl ?? "#")" aria-label="Previous slide" data-key-prev><i data-lucide="chevron-left"></i></a>
-                        <div class="canvas"><partial name="_Slide" model="Model.Current" view-data="@(new ViewDataDictionary(ViewData) { { "LinkCredits", true } })" /></div>
+                        <div class="canvas"><partial name="_Slide" model="Model.Current" /></div>
                         <a class="stage-nav @(nextUrl == null ? "disabled" : "")" href="@(nextUrl ?? "#")" aria-label="Next slide" data-key-next><i data-lucide="chevron-right"></i></a>
                     </div>
                     <partial name="_SlideCredit" model="Model.Current" />
@@ -215,10 +215,6 @@
                         }
                     }
                 </div>
-            }
-            @if (isOriginal && Model.Original?.SourceNote is { Length: > 0 } note)
-            {
-                <p class="source-note"><i data-lucide="shield-alert"></i> @note</p>
             }
         </div>
 
